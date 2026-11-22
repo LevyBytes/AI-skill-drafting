@@ -1,4 +1,4 @@
-"""Validate the owner's collection declaration against bundled skill entrypoints."""
+"""Read declared collection scope and validate any reference-contained entrypoints."""
 from pathlib import PurePosixPath
 from .format import check_entry, frontmatter
 
@@ -20,6 +20,8 @@ def classify(files):
         errors.append({"path": "SKILL.md", "code": "skill_type_metadata",
                        "detail": "Use string metadata.skill-type: collection, or omit it for a single skill."})
     for path in nested:
+        if not path.startswith("references/"):
+            errors.append({"path": path, "code": "nested_skill_outside_references"})
         language = "languages.md" if "references" in PurePosixPath(path).parts[:-1] else "references/languages.md"
         try:
             findings = check_entry(path, files[path].decode("utf-8"),
@@ -32,7 +34,5 @@ def classify(files):
             valid.append(path)
     if nested and declared is None:
         errors.append({"path": "SKILL.md", "code": "collection_declaration_missing"})
-    if declared == "collection" and not valid:
-        errors.append({"path": "SKILL.md", "code": "collection_members_missing"})
-    collection = declared == "collection" and bool(valid) and len(valid) == len(nested)
+    collection = declared == "collection"
     return {"collection": collection, "nested_skills": valid, "errors": errors}

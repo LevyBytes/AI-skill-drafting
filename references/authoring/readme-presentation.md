@@ -1,54 +1,48 @@
 # Main README presentation
 
-Open when drafting or revising a main skill README, its branding, summary, trigger paragraph or subskill list.
+Open when drafting or revising a main skill README, its banner, social card, repository description, topics or contribution guide.
 
-This is the owner's current draft library presentation pattern, not an Agent Skills specification requirement. Refine it through owner review; do not label the complete layout final until the owner settles it. Keep the accepted reusable layout and branding assets together when that decision is made.
+This is the owner's library presentation pattern, not an Agent Skills specification requirement. Approval of one repository's result does not approve unrelated README prose or skill changes.
 
-## Required opening order
+## Required order
 
-1. One `#` heading with the human-readable skill title.
-2. The inline Mermaid branding chart immediately below that heading.
-3. A brief professional paragraph summarizing the skill's actual purpose and useful coverage.
-4. A second prose paragraph containing the exact decoded `description` value from that skill's `SKILL.md` YAML frontmatter.
-5. The most useful capabilities and a complete linked list of actual subskills, when present.
+1. One `#` heading: the human-readable skill title followed by "Agent Skill".
+2. The banner image `.github/readme-banner.png` immediately below the heading.
+3. A concrete summary naming what the agent gets (subject, version, sources) and what it can check with it.
+4. The draft status line when the skill has no scripts or no assets: "**Status: early draft.** The reference pages are in place; scripts, assets and evaluations will be added over time." Name only the parts that are actually missing.
+5. Install, Use and What's inside, then subskills and version limits when present.
+6. "When agents load this skill" with the exact decoded `description` from SKILL.md frontmatter, then the work behind the references, Contributing, and Sources and license.
 
-The chart is not a prose paragraph. Do not insert another paragraph, caption or section heading between the professional brief and the trigger paragraph. Do not paraphrase the trigger, include YAML quoting, or add a prefix such as "Use this skill:". Parse folded YAML correctly. When the trigger changes, update the README's second paragraph with it.
+Start from the [README template](../../assets/readme.md.template) and replace every placeholder. Do not paraphrase the trigger, include YAML quoting, or add a prefix such as "Use this skill:". When the trigger changes, update that section with it.
 
-## Useful remainder
+## Writing the remainder
 
-Explain concrete tasks the bundled material helps with and link to useful routes. Prefer a concise table or short list over repeating the trigger. Describe the actual interpretation, restructuring and source-checking work without claiming universal correctness, completeness or measured performance.
+- **Concrete and exact:** name specific things, versions and agents. Count pages, operators or files from the package itself; never estimate.
+- **Install:** keep the template's `npx skills add` command and the clone table. Clone commands name the target folder after the skill's `name`, which usually differs from the repository name; the prose states no rules for the reader.
+- **Tone:** describe and offer; never order the reader. Write "You can also call it with" rather than "type", and "explains what to match" rather than "read this first". Policy statements the owner set, such as the contribution policy, are the exception.
+- **Example prompts:** three or four, each answered by a reference page you opened. For an early draft, use lookup and explanation prompts; never imply scripts, automation or evaluations the package does not have.
+- **What's inside:** a table of areas with exact counts, each linked to a readable index.
+- Describe the interpretation, restructuring and source checks truthfully, without claiming universal correctness, completeness or measured performance.
 
-For a package with subskills, list every included subskill with its human-readable name, relative README.md link and concise purpose. Review nested SKILL.md files and existing routers to distinguish product subskills from reference areas. Label reference areas accurately; do not turn ordinary topic folders into imaginary subskills. Omit an empty subskills section for a single skill.
+Only for a multi-skill (a collection of product or subskill areas), give each subskill its own `###` heading under one section, such as "Products". The heading names the subskill and its main search terms, for example "Photoshop: image editing, UXP plugins and Photoshop cloud APIs". The paragraph below it describes what the area holds with exact counts per subarea and links its README.md or `references/<product>/INDEX.md`. Review nested SKILL.md files and existing routers to distinguish product subskills from reference areas; do not turn ordinary topic folders into imaginary subskills. A single skill has no such section.
 
-Keep relevant start/use instructions and version boundaries. Use the exact source/license section below; it is the only license material a skill carries. Preserve useful package-specific details. Nested operational READMEs retain their own purpose and do not automatically receive this main README layout.
+Task links point to the relevant Markdown reference or readable subject index. Check the destination and follow its routes to the promised material. Do not send README readers through JSON or JSONL routing catalogs. Use SKILL.md links only when explicitly directing readers to agent instructions. Nested operational READMEs keep their own purpose and do not receive this layout.
 
-Subskill overview links point to the target skill's README.md; for example, `references/example-product/README.md`. Task links point to the relevant Markdown reference or readable subject index. Check the destination's contents and follow its routes to the promised material. Do not send README readers through JSON or JSONL routing catalogs, or create Markdown wrappers that merely link to those catalogs. Keep legitimate catalogs for agent routing. Use SKILL.md links only when explicitly directing readers to agent instructions.
+## Banner and social card
 
-## Reusable assets
+- **Templates:** [README banner](../../assets/readme-banner.html), 1280 x 320, and [repository card](../../assets/repository-card.html), 1280 x 640. Set `eyebrow` to KAIZEN SKILL LIBRARY, `title` to the skill title and `topics` to up to three distinct capabilities; the last capsule takes the amber accent.
+- **Art:** every skill gets its own original background art, passed as the `art` parameter, that a user of the subject recognizes at a glance: the subject's own interface cues, such as a viewport, gizmo, timeline, node graph, terminal or device. Draw it as a transparent SVG with no words beyond single interface letters, and no product logos, trademarks or copied artwork. Use the subject's signature colors where they carry the recognition, and the library palette (#22d3ee, #38bdf8, #f59e0b, #0f172a, #0c4a6e) elsewhere. Keep banner art within x 0 to 224 and 1056 to 1280, and card art within x 0 to 320 and 960 to 1280, so it clears the panel.
+- **Render:** screenshot each template headless at exactly its size. On the card every word stays inside the center square (x 320 to 960) and above y 540, and text covers at most 20% of the image.
+- **Placement:** commit the banner as `.github/readme-banner.png`. The card is uploaded under Settings > General > Social preview and is not committed.
 
-- Open when laying out a main README. [README template](../../assets/readme.md.template).
-- Open when constructing its shared branding chart. [Mermaid header template](../../assets/readme-header.mmd.template).
+## Repository description and topics
 
-Replace all placeholders. The README template contains a slot for the chart body; insert the Mermaid template there inside the existing mermaid fence. Keep the heading first. Author the brief and useful capabilities from inspected package contents. The trigger comes from SKILL.md, not model inference.
+- **Description:** start with "Agent skill for", name the subject and version, and keep it to 156 characters so GitHub's " - owner/repository" suffix stays under the 200-character cut in every preview.
+- **Topics:** at most 20; lowercase letters, numbers and hyphens; 50 characters or fewer. Every repository carries `agent-kaizen`. Choose the rest per skill for discovery: GitHub's repository search matches the name, description and topics by default, so prefer the exact terms people search (product, API, tool and file names) over very large generic topics. Propose only topics that other repositories already use, and note how many: GitHub's repository search for `topic:<topic>` gives the count. A page at `github.com/topics/<topic>` is not served for every topic in use (for example, `davinci-resolve` returns 404 while hundreds of repositories carry it), so a missing page is no reason to drop a topic. The topic box's suggestions are the final word on spelling; when it offers a different form, take the suggested one.
 
-## Branding
+## Contribution guide
 
-Use the Topic constellation design: KAIZEN SKILL LIBRARY in cyan on a navy block, a blue skill-title panel, and up to three connected capability capsules. Preserve the shared colors, shapes and brand wording. Change the title and truthful subject labels. Use the amber accent for one capsule. These capsules are a visual summary, not the complete subskill inventory.
-
-Keep inline Mermaid so the README carries its own chart source. If labels need quotes or special characters, encode them using supported Mermaid syntax and render-check the result. Keep the ordinary Markdown title and explanatory text useful when a reader cannot render diagrams.
-
-## Review checks
-
-- Confirm the H1 precedes the chart and the first two prose paragraphs follow in order.
-- Compare the second paragraph exactly with the parsed frontmatter description.
-- Check every subskill overview link targets its README.md and that the list matches the actual package.
-- Verify task routes reach the promised Markdown material without requiring JSON catalogs. Check coverage and continuation links, not only file existence.
-- Compare the complete Sources and license section against the two-paragraph template; reject all extra text.
-- Verify useful claims, attribution, local links and LF endings; leave no template tokens.
-- Render the actual chart after substitutions. Distinguish local rendering from a hosted GitHub test.
-- Preserve the staged review/deployment gate. Approval of a branding choice alone does not approve unrelated README prose or skill changes.
-
-The library's 100-line reference cap applies to this reference; it is not a new global README length limit. No reusable script is needed merely to store this pattern. If generation is automated later, test paragraph equality and layout rather than treating placeholder substitution as editorial review.
+Copy the [contribution guide template](../../assets/contributing.md.template) to `.github/CONTRIBUTING.md`. Pull requests come from approved contributors only, after an issue the maintainer reviews together with the contributor's GitHub account; new maintainers are approved the same way. The README's Contributing section states the same policy and links the guide.
 
 ## Exact Sources and license section
 
@@ -62,10 +56,13 @@ Skill reference documentation is interpreted content for use in open source proj
 Licensed under **Apache-2.0**; see [LICENSE]({{license_relative_path}}). Part of the [Agent Kaizen](https://github.com/LevyBytes/agent-kaizen) skill library.
 ```
 
-No additional paragraphs, attribution lists, bundled-license lists, subheadings or alternate licensing prose belong in this section. Do not add a duplicate license section elsewhere in the README. Bundle no upstream license, notice or attribution files, license pages or copyright headers. Use portable relative LICENSE paths, never VS Code preview URLs. Verify that the official documentation URL opens the relevant primary documentation.
+No additional paragraphs, attribution lists, bundled-license lists, subheadings or alternate licensing prose belong in this section. Do not add a duplicate license section elsewhere. Bundle no upstream license, notice or attribution files, license pages or copyright headers. Use portable relative LICENSE paths. Verify that the official documentation URL opens the relevant primary documentation.
 
-## Capability labels and supporting documents
+## Review checks
 
-Chart capsules name distinct tasks or capabilities supported by the bundled material. Avoid vague labels, document types and execution environments used as substitutes for capabilities. Use fewer than three capsules when the skill has fewer distinct capabilities; a pointer-only reference can have one.
-
-Use README.md for skill presentation. Evaluation run instructions belong in evals/EVALS.md. Give tutorial and operational guides purpose-based filenames; do not borrow a parent activation paragraph to present them as subskills.
+- The heading, banner, summary and status line come first, in that order; `.github/readme-banner.png` and `.github/CONTRIBUTING.md` exist.
+- The trigger section equals the parsed frontmatter description exactly.
+- Every count is recomputed from the package; every example prompt's reference page exists.
+- Every local link resolves; no template tokens remain; files use LF line endings.
+- The banner and card were rendered and checked at their exact sizes, with this skill's own art.
+- The Sources and license section matches the template exactly.

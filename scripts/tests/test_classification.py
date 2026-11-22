@@ -1,4 +1,4 @@
-"""Collection declarations must match actual valid nested skills."""
+"""Declared collections retain six levels without requiring nested skills."""
 import copy
 import unittest
 import yaml
@@ -14,10 +14,10 @@ def collection_spec():
     value = spec()
     value["skills"][0]["frontmatter"]["metadata"]["skill-type"] = "collection"
     product = copy.deepcopy(spec("product-one")["skills"][0])
-    product["root"] = "product-one"
+    product["root"] = "references/product-one"
     value["skills"].append(product)
     value["skills"][0]["products"] = [
-        {"root": "product-one", "label": "Product", "summary": "Open when using the product."}]
+        {"root": "references/product-one", "label": "Product", "summary": "Open when using the product."}]
     return value
 
 
@@ -44,26 +44,27 @@ class Classification(unittest.TestCase):
     def test_collection_six_level_boundary(self):
         for depth in (5, 6, 7):
             files, roots = render(collection_spec())
-            path = "/".join(["product-one", "assets"] + ["area" + chr(97 + i) for i in range(depth - 2)])
+            path = "/".join(["assets", "product-one"] + ["area" + chr(97 + i) for i in range(depth - 2)])
             files[path + "/payload.bin"] = b"\xff"
             result = verify_files(files, "example-skill", roots)
             self.assertEqual(result["passed"], depth <= 6)
             self.assertEqual(result["skill_type"], "collection")
-            self.assertEqual(result["nested_skills"], ["product-one/SKILL.md"])
+            self.assertEqual(result["nested_skills"], [])
 
     def test_missing_marker_is_not_inferred(self):
         files, roots = render(collection_spec())
         set_marker(files, None)
         result = verify_files(files, "example-skill", roots)
-        self.assertIn("collection_declaration_missing", {e["code"] for e in result["errors"]})
         self.assertEqual(result["skill_type"], "single")
+        self.assertEqual(result["path_limits"]["directory_depth"]["hard"], 4)
 
-    def test_marker_without_members_does_not_grant_depth(self):
+    def test_declared_collection_without_nested_entries_has_six_levels(self):
         files, _ = render(spec())
         set_marker(files, "collection")
         files["assets/one/two/three/four/payload.bin"] = b"\xff"
         result = verify_files(files, "example-skill")
-        self.assertTrue({"collection_members_missing", "directory_depth_limit"} <= {e["code"] for e in result["errors"]})
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["path_limits"]["directory_depth"]["hard"], 6)
 
     def test_bad_marker_values(self):
         for marker in (True, False, "Collection", "single", "", ["collection"]):
@@ -73,29 +74,33 @@ class Classification(unittest.TestCase):
             self.assertIn("skill_type_metadata", {e["code"] for e in result["errors"]})
             self.assertFalse(result["passed"])
 
-    def test_malformed_nested_entry_does_not_grant_depth(self):
+    def test_malformed_reference_entry_is_still_rejected(self):
         files, roots = render(collection_spec())
-        files["product-one/SKILL.md"] = b"---\nname: [\n---\n"
+        files["references/product-one/SKILL.md"] = b"---\nname: [\n---\n"
         result = verify_files(files, "example-skill", roots)
-        self.assertTrue({"invalid_nested_skill", "collection_members_missing"} <= {e["code"] for e in result["errors"]})
-        self.assertEqual(result["path_limits"]["directory_depth"]["hard"], 4)
+        self.assertIn("invalid_nested_skill", {e["code"] for e in result["errors"]})
+        self.assertFalse(result["passed"])
+        self.assertEqual(result["path_limits"]["directory_depth"]["hard"], 6)
 
-    def test_any_invalid_member_prevents_depth_allowance(self):
+    def test_invalid_reference_entry_does_not_reclassify_collection(self):
         files, roots = render(collection_spec())
         files["references/broken/SKILL.md"] = b"# Missing frontmatter\n"
-        self.assertFalse(classify(files)["collection"])
+        self.assertTrue(classify(files)["collection"])
         self.assertIn("invalid_nested_skill", {e["code"] for e in classify(files)["errors"]})
 
     def test_nested_name_must_match_directory(self):
         files, roots = render(collection_spec())
-        files["product-one/SKILL.md"] = files["product-one/SKILL.md"].replace(b"name: product-one", b"name: different-product")
-        self.assertFalse(classify(files)["collection"])
+        child, _ = render(spec("different-product"))
+        files["references/product-one/SKILL.md"] = child["SKILL.md"].replace(b"(references/languages.md)", b"(languages.md)")
+        self.assertIn("invalid_nested_skill", {e["code"] for e in classify(files)["errors"]})
 
     def test_reference_area_members_are_recognized(self):
         files, _ = render(collection_spec())
-        child = files.pop("product-one/SKILL.md")
+        child_files, _ = render(spec("product-one"))
+        child = child_files["SKILL.md"]
         files["references/product-one/SKILL.md"] = child.replace(b"(references/languages.md)", b"(languages.md)")
         self.assertTrue(classify(files)["collection"])
+        self.assertEqual(classify(files)["nested_skills"], ["references/product-one/SKILL.md"])
 
     def test_roots_option_cannot_grant_depth(self):
         files, _ = render(spec())

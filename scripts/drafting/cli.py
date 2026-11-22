@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from . import markdown
 from .preparation import load, prepare
+from .quality import audit
 from .render import render_to
 from .storage import read_json, safe_root, tree
 from .transactions import apply, deploy, rollback
@@ -20,7 +21,12 @@ def parser():
     render.add_argument("--output", type=Path, required=True)
     check = commands.add_parser("verify", help="Verify the selected owner format without changing files")
     check.add_argument("--input", type=Path, required=True)
-    check.add_argument("--roots", nargs="+", default=["."], help="Explicit main/product roots, relative to input")
+    check.add_argument("--roots", nargs="+", default=["."], help="Main root and optional existing skill roots under references")
+    check.add_argument("--dispositions", type=Path, help="External JSON list of reviewed, hash-bound contextual findings")
+    quality = commands.add_parser("quality", help="Find junk pages, dead-end routes and wasted reference tokens without changing files")
+    quality.add_argument("--input", type=Path, required=True, help="Skill or product folder that holds SKILL.md")
+    quality.add_argument("--out", type=Path, help="Write every finding to this JSON file, outside the skill")
+    quality.add_argument("--samples", type=int, default=3, help="Example findings printed per code")
     prep = commands.add_parser("prepare", help="Freeze complete decisions, tasks, evidence and diffs")
     for name in ("input", "proposal", "work", "requirements", "decisions"):
         prep.add_argument("--" + name, type=Path, required=True)
@@ -42,7 +48,12 @@ def run(args):
     if args.command == "render":
         return render_to(read_json(args.spec), args.output)
     if args.command == "verify":
-        return verify(safe_root(args.input), args.roots)
+        dispositions = read_json(args.dispositions) if args.dispositions else ()
+        if args.dispositions and (not isinstance(dispositions, list) or args.dispositions.resolve().is_relative_to(args.input.resolve())):
+            raise ValueError("Contextual dispositions must be a JSON list stored outside the skill")
+        return verify(safe_root(args.input), args.roots, dispositions)
+    if args.command == "quality":
+        return audit(args.input, args.out, args.samples)
     if args.command == "prepare":
         return prepare(args.input, args.proposal, args.work, args.requirements, args.decisions, args.evidence)
     if args.command == "status":

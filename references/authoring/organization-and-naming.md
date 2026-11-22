@@ -23,10 +23,7 @@ Use `references/api-reference/example.md`, never
 `references/api-reference/references/example.md`.
 Do not turn an area such as scripting-api into a separate product because it has a router.
 
-The main root has references, assets, scripts and evals. Empty template folders use
-.gitkeep and belong only at the main root or explicitly recognized product roots.
-A genuine multi-product collection can contain product skills with their own trees.
-Do not invent additional folders or remove populated folders during scaffold cleanup.
+The main root has references, assets, scripts and evals, plus an optional `.github/` for repository files such as the README banner and contribution guide. Empty template folders use `.gitkeep` only at the main root. A collection groups product documentation at `references/<product>/`, with topic files directly beneath each product area and an `INDEX.md` for its routes. Product areas do not need separate skill entrypoints or repeated support scaffolds. Useful product resources belong in shared purpose folders such as `assets/<product>/`, `scripts/<product>/` and `evals/<product>/`. Preserve populated support files during reorganization.
 
 Repair organization before flattening. Check every ancestor, including separated,
 case-varied and singular/plural repeats. `references/reference`, `orders/order`,
@@ -58,11 +55,7 @@ not additional Agent Skills frontmatter fields or interchange requirements.
 Count Unicode code points and one slash per path separator. Measure from the whole
 collection root, including product folders; a product entrypoint does not reset the
 path budget. Exclude the temporary staging parent from this measurement.
-Only a collection with valid nested skills declares string metadata
-`skill-type: collection` in its root frontmatter. Omit it for single skills.
-The verifier cross-checks the declaration against nested `SKILL.md` files.
-An empty declaration or an invalid member cannot grant the six-level allowance.
-Do not create artificial subskills to obtain extra depth.
+A collection declares string metadata `skill-type: collection` in its root frontmatter; omit it for a single skill. This declaration selects the six-level allowance whether the collection has product reference areas or genuine nested skills. Existing nested `SKILL.md` files must live under references and pass entrypoint validation. A malformed member still fails verification without changing the declared collection's depth profile. Do not create artificial subskills to obtain extra depth.
 Targets guide choices; only exceeding a hard limit fails verification.
 Shorten redundant ancestor wording after reading the subject. Do not truncate names,
 append counters, raise limits or require Git long-path mode to hide a failing path.

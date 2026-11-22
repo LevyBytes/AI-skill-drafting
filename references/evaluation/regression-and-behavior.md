@@ -22,10 +22,10 @@ Pair each real defect with a failing input, repaired output and meaningful asser
   frozen-artifact drift, wrong approval, interruption/resume and safe rollback.
 - Long paths: reject page titles captured whole as names; accept reviewed short destinations.
   Exercise name lengths 63/64/65, relative paths 159/160/161, single depths 3/4/5,
-  collection depths 5/6/7, missing or false collection declarations,
+  collection depths 5/6/7, missing or invalid collection declarations,
   Unicode code points, binary and empty-directory paths, and product-root prefixes.
   A target overrun alone must pass; hard overruns must block rendering and preparation.
-  A malformed nested skill must not grant the collection depth allowance.
+  A declared collection without nested skills must receive six levels. A malformed nested skill must still fail entrypoint validation. Product rendering must emit reference indexes and shared root support folders, without extra entrypoints or repeated references layers. Preserve valid existing reference-contained skills as a negative control.
 
 Behavior examples must exercise an actual result, not merely duplicate implementation.
 A syntax check cannot detect assigning a nonexistent dynamic property or wrong API owner.

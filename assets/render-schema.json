@@ -13,7 +13,8 @@
         "properties": {
           "root": {
             "type": "string",
-            "minLength": 1
+            "pattern": "^(\\.|references/[a-z0-9]+(-[a-z0-9]+)*)$",
+            "description": "Main skill root or a product reference area; only the main root emits SKILL.md."
           },
           "frontmatter": {
             "type": "object",
@@ -141,7 +142,7 @@
               "properties": {
                 "root": {
                   "type": "string",
-                  "minLength": 1
+                  "pattern": "^references/[a-z0-9]+(-[a-z0-9]+)*$"
                 },
                 "label": {
                   "type": "string",

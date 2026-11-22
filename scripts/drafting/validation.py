@@ -35,9 +35,12 @@ def verify_files(files, name, roots=(".",), dispositions=()):
         issue("SKILL.md", "explicit_roots")
     root_prefixes = ["" if r == "." else relative(r) + "/" for r in roots]
     for prefix in root_prefixes:
-        for folder in ("references", "assets", "scripts", "evals"):
-            if not any(p.startswith(prefix + folder + "/") for p in files):
-                issue(prefix + folder, "missing_root_folder")
+        if prefix and not prefix.startswith("references/"):
+            issue(prefix, "product_root_outside_references")
+        if not prefix:
+            for folder in ("references", "assets", "scripts", "evals"):
+                if not any(p.startswith(folder + "/") for p in files):
+                    issue(folder, "missing_root_folder")
         if prefix + "SKILL.md" not in files:
             issue(prefix, "missing_entrypoint")
     folded = {}
@@ -47,10 +50,7 @@ def verify_files(files, name, roots=(".",), dispositions=()):
     for path, data in files.items():
         relative(path)
         parts = PurePosixPath(path).parts
-        owner_prefix = max((p for p in root_prefixes if path.startswith(p)), key=len, default="")
-        owned = path[len(owner_prefix):].split("/")
-        product_branches = {p[len(owner_prefix):].split("/")[0] for p in root_prefixes if p.startswith(owner_prefix) and p != owner_prefix}
-        if len(owned) > 1 and owned[0] not in {"references", "assets", "scripts", "evals"} | product_branches:
+        if len(parts) > 1 and parts[0] not in {"references", "assets", "scripts", "evals", ".github"}:
             issue(path, "unrecognized_root_folder")
         if path.casefold() in folded:
             issue(path, "case_collision")
@@ -67,7 +67,7 @@ def verify_files(files, name, roots=(".",), dispositions=()):
             issue(path, "suspect_ordinal_or_hash_name")
         if len(parts) > 1 and parts[-1] == ".gitkeep" and parts[-2] in {"assets", "scripts", "evals"}:
             prefix = "/".join(parts[:-2])
-            if (prefix + "/" if prefix else "") not in root_prefixes:
+            if prefix:
                 issue(path, "misplaced_empty_template")
         is_reference = "references" in parts[:-1]
         try:
@@ -116,7 +116,7 @@ def verify_files(files, name, roots=(".",), dispositions=()):
             _, body = frontmatter(files[path].decode("utf-8")) if not any(e["path"] == path and e["code"] == "frontmatter_or_layout" for e in errors) else ({}, "")
             router = body.split("# Language Translations", 1)[0]
             for url in markdown.inspect(router)["links"]:
-                if path in {p + "SKILL.md" for p in root_prefixes} and not url.startswith("references/"):
+                if path == "SKILL.md" and not url.startswith("references/"):
                     issue(path, "router_outside_references", url)
         if PurePosixPath(path).name.casefold() == "index.md":
             local = [u for u in document["links"] if not urlsplit(u).scheme]
@@ -149,6 +149,8 @@ def verify_files(files, name, roots=(".",), dispositions=()):
             issue(path, "unreachable_reference")
     accepted = []
     for item in dispositions:
+        require(isinstance(item, dict) and all(isinstance(item.get(key), str)
+                for key in ("path", "code", "sha256", "reason")), "Invalid contextual disposition fields")
         require(item["code"] in {"suspect_ordinal_or_hash_name", "unrendered_component_or_literal"}, "Hard requirement cannot be waived")
         require(item["path"] in files and digest(files[item["path"]]) == item["sha256"] and item.get("reason", "").strip(), "Stale or unsupported contextual disposition")
         matches = [e for e in errors if e["path"] == item["path"] and e["code"] == item["code"]]
@@ -162,9 +164,9 @@ def verify_files(files, name, roots=(".",), dispositions=()):
             "not_proven": ["semantic organization", "source fidelity without mappings", "runtime behavior", "activation quality"]}
 
 
-def verify(root, roots=(".",)):
+def verify(root, roots=(".",), dispositions=()):
     from .layout import check_empty_directories
-    report = verify_files(tree(root), root.name, roots)
+    report = verify_files(tree(root), root.name, roots, dispositions)
     report["errors"].extend(check_empty_directories(root, roots, report["warnings"]))
     report["passed"] = not report["errors"]
     return report

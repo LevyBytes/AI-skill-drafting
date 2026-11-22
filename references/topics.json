@@ -13,10 +13,13 @@
     {
       "topic": "README presentation",
       "file": "references/authoring/readme-presentation.md",
-      "summary": "Open when writing a main skill README, its summary, exact trigger paragraph, branding or complete subskill list.",
+      "summary": "Open when writing a main skill README, its banner art and social card, repository description and topics, exact trigger section, contribution guide or complete subskill list.",
       "keywords": [
         "skill README",
         "README branding",
+        "README banner",
+        "repository topics",
+        "contribution guide",
         "skill summary",
         "subskill list"
       ]
@@ -24,7 +27,7 @@
     {
       "topic": "Verification and preservation",
       "file": "references/verification/index.md",
-      "summary": "Open when checking package structure, source coverage or protected code.",
+      "summary": "Open when checking package structure, source coverage, protected code or junk that wastes reference tokens.",
       "keywords": [
         "verification"
       ]

@@ -29,7 +29,7 @@ class CLI(unittest.TestCase):
         write_tree(root / "live", before or {})
         (root / "requirements.md").write_bytes(b"Fixture owner profile; stage before approval.\n")
         record = decisions(before or {}, proposal)
-        record["roots"] = [m["root"] for m in specification["skills"]]
+        record["roots"] = ["."]
         save(root / "decisions.json", record)
         self.invoke("inspect", "--input", root / "example-skill")
         self.invoke("verify", "--input", root / "example-skill", "--roots", *record["roots"])
@@ -52,9 +52,9 @@ class CLI(unittest.TestCase):
     def test_multi_product_skill(self):
         value = spec()
         value["skills"][0]["frontmatter"]["metadata"]["skill-type"] = "collection"
-        product = copy.deepcopy(spec("product-one")["skills"][0]); product["root"] = "product-one"
+        product = copy.deepcopy(spec("product-one")["skills"][0]); product["root"] = "references/product-one"
         value["skills"].append(product)
-        value["skills"][0]["products"] = [{"root": "product-one", "label": "Product one", "summary": "Open when using product one."}]
+        value["skills"][0]["products"] = [{"root": "references/product-one", "label": "Product one", "summary": "Open when using product one."}]
         self.workflow(value)
 
     def test_large_corpus_workflow(self):

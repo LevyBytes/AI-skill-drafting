@@ -1,7 +1,7 @@
 """Check empty directories that a file inventory cannot describe."""
 import os
 from pathlib import Path
-from .storage import relative, safe_root
+from .storage import safe_root
 from .path_limits import check_paths
 from .classification import classify
 
@@ -15,7 +15,6 @@ def check_empty_directories(root, roots, warnings=None):
             entry = safe_root(Path(folder) / "SKILL.md")
             entries[entry.relative_to(root).as_posix()] = entry.read_bytes()
     collection = classify(entries)["collection"]
-    owners = {root if name == "." else root / relative(name) for name in roots}
     errors = []
     for folder, dirs, files in os.walk(root):
         dirs[:] = [name for name in dirs if name != ".git"]
@@ -28,6 +27,6 @@ def check_empty_directories(root, roots, warnings=None):
                 errors.append(finding)
         if warnings is not None:
             warnings.extend(finding for finding in bounds["warnings"] if finding not in warnings)
-        if path.name in {"assets", "scripts", "evals"} and path.parent not in owners:
+        if path.name in {"assets", "scripts", "evals"} and path.parent != root:
             errors.append({"path": path.relative_to(root).as_posix(), "code": "misplaced_empty_template"})
     return errors

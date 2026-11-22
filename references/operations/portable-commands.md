@@ -13,6 +13,7 @@ the absolute `scripts/skill_builder.py` path. Set all other paths explicitly.
 & $Python $Builder inspect --input $Input
 & $Python $Builder render --spec $Spec --output $Proposal
 & $Python $Builder verify --input $Proposal
+& $Python $Builder quality --input $Proposal --out $Report
 & $Python $Builder prepare --input $Input --proposal $Proposal --work $Work --requirements $Requirements --decisions $Decisions --evidence $Evidence
 & $Python $Builder status --work $Work
 & $Python $Builder apply --work $Work
@@ -22,11 +23,7 @@ Input is an existing directory, empty for a fresh skill. Proposal and work must 
 disjoint from input and each other. render output and prepare work must not exist.
 The proposal's main folder name must match its frontmatter for standalone verify.
 apply creates `work/candidate/<skill-name>` and stops at awaiting_owner_review.
-For recognized products, verify accepts `--roots . product-one product-two`.
-The collection root must also declare string metadata `skill-type: collection`.
-The `--roots` option controls scaffold ownership; it does not grant extra depth.
-Valid nested entrypoints and the metadata declaration together select six levels;
-a single skill has a four-level hard limit.
+Verify a collection from its main root with the default roots setting. Declare string metadata `skill-type: collection` in its root entrypoint to select six levels; a single skill has a four-level hard limit. Product documentation belongs at `references/<product>/` and does not require nested entrypoints. If checking genuine existing nested skills explicitly, their `--roots` paths must be under references. The option does not grant extra depth or require product scaffolds.
 
 Exit status: zero for success, one for verification findings, two for refusal/input error.
 Commands print JSON. They do not execute snippets, access a provider, fetch the web,

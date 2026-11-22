@@ -13,11 +13,33 @@ class Verification(unittest.TestCase):
     def setUp(self):
         self.files, _ = render(spec())
 
-    def codes(self, files=None, dispositions=()):
-        return {e["code"] for e in verify_files(files or self.files, "example-skill", dispositions=dispositions)["errors"]}
+    def codes(self, files=None, dispositions=(), name="example-skill"):
+        return {e["code"] for e in verify_files(files or self.files, name, dispositions=dispositions)["errors"]}
 
     def test_valid(self):
         self.assertEqual(self.codes(), set())
+
+    def test_skill_name_rejects_nonportable_identifiers_and_directory_mismatch(self):
+        original = self.files["SKILL.md"]
+        for name in ("release.deploy", "release_deploy", "release--deploy"):
+            with self.subTest(name=name):
+                files = dict(self.files)
+                files["SKILL.md"] = original.replace(b"name: example-skill\n", f"name: {name}\n".encode())
+                self.assertIn("skill_name", self.codes(files, name=name))
+        files = dict(self.files)
+        files["SKILL.md"] = original.replace(b"name: example-skill\n", b"name: different-skill\n")
+        self.assertIn("skill_name", self.codes(files))
+
+    def test_periods_remain_valid_in_ordinary_reference_paths(self):
+        files = dict(self.files)
+        old = b"references/service-setup.md"
+        new = b"references/api.v1/setup.v2.md"
+        files[new.decode()] = files.pop(old.decode())
+        for path in ("SKILL.md", "references/topics.json"):
+            files[path] = files[path].replace(old, new)
+        files["references/languages.md"] = files["references/languages.md"].replace(
+            b"service-setup.md", b"api.v1/setup.v2.md")
+        self.assertEqual(self.codes(files), set())
 
     def test_physical_boundaries(self):
         for count in (99, 100, 101):
@@ -77,6 +99,13 @@ class Verification(unittest.TestCase):
 
     def test_context_outside_root_references(self):
         self.files["scripting-api/references/commands.md"] = b"# Commands\n\nContent.\n"
+        self.assertIn("unrecognized_root_folder", self.codes())
+
+    def test_repository_files_folder(self):
+        self.files[".github/CONTRIBUTING.md"] = b"# Contributing\n\nOpen an issue first.\n"
+        self.files[".github/readme-banner.png"] = b"\x89PNG\r\n\x1a\n"
+        self.assertNotIn("unrecognized_root_folder", self.codes())
+        self.files["github/CONTRIBUTING.md"] = b"# Contributing\n\nOpen an issue first.\n"
         self.assertIn("unrecognized_root_folder", self.codes())
 
     def test_unsafe_paths(self):
@@ -148,9 +177,9 @@ class Verification(unittest.TestCase):
         value["skills"][0]["translations"] = [{"source": "references/service-setup.md", "file": "references/es/service-setup.md", "language": "Spanish", "label": "Service setup", "content": "# Configuracion\n\nConfigure el servicio.\n"}]
         product = copy.deepcopy(spec("product-one")["skills"][0])
         value["skills"][0]["frontmatter"]["metadata"]["skill-type"] = "collection"
-        product["root"] = "product-one"
+        product["root"] = "references/product-one"
         value["skills"].append(product)
-        value["skills"][0]["products"] = [{"root": "product-one", "label": "Product one", "summary": "Open when using product one."}]
+        value["skills"][0]["products"] = [{"root": "references/product-one", "label": "Product one", "summary": "Open when using product one."}]
         files, roots = render(value)
         self.assertTrue(verify_files(files, "example-skill", roots)["passed"])
 

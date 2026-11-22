@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Repository social preview</title>
+  <!--
+    A 1280 x 640 repository social preview in the skill library's banner colors, screenshotted by a headless browser at
+    exactly that viewport. Its URL parameters set it:
+      eyebrow   the library name, in the brand node's style
+      title     the skill's name; a | starts a second line
+      topics    up to three capsules separated by |; the last one uses the accent style
+      footer    one short line under the capsules, such as the repository path
+      art       optional: a 1280 x 640 transparent SVG drawn on both sides instead of the shared constellation
+    Every word sits inside the center square (x 320 to 960) and above y 540, out of X's bottom-left title band, so
+    square and 4:3 crops keep the text. The art on both sides has no words, so a crop may cut it.
+    Elements marked data-share-text are the text a layout check measures.
+  -->
+  <style>
+    :root {
+      --page: #0b1120; --brand: #0f172a; --brand-fg: #67e8f9; --brand-line: #22d3ee;
+      --skill: #172554; --skill-fg: #eff6ff; --skill-line: #60a5fa;
+      --topic: #0c4a6e; --topic-fg: #bae6fd; --topic-line: #38bdf8;
+      --accent: #1e293b; --accent-fg: #fcd34d; --accent-line: #f59e0b;
+      --sans: "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+    }
+    html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
+    body { position: relative; background: var(--page); color: var(--skill-fg); font-family: var(--sans); }
+    svg.sky, img.art { position: absolute; inset: 0; width: 1280px; height: 640px; }
+    .panel { position: absolute; left: 336px; top: 64px; width: 608px; height: 464px; box-sizing: border-box; border: 2px solid var(--skill-line);
+      border-radius: 28px; background: var(--skill); box-shadow: 0 0 0 10px rgba(96, 165, 250, .08); }
+    .text { position: absolute; left: 352px; top: 64px; width: 576px; height: 464px; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 26px; text-align: center; }
+    .eyebrow { font-family: var(--mono); font-size: 20px; letter-spacing: .2em; color: var(--brand-fg); padding: 8px 18px; border: 2px solid var(--brand-line);
+      border-radius: 10px; background: var(--brand); }
+    h1 { margin: 0; font-size: 70px; line-height: 1.05; font-weight: 700; letter-spacing: -.01em; }
+    .topics { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 560px; }
+    .topics span { font-size: 19px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--topic-line); background: var(--topic); color: var(--topic-fg); }
+    .topics span.accent { border-color: var(--accent-line); background: var(--accent); color: var(--accent-fg); }
+    .footer { font-size: 18px; letter-spacing: .02em; color: var(--topic-fg); opacity: .85; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <svg class="sky" viewBox="0 0 1280 640" aria-hidden="true">
+    <g stroke="#38bdf8" stroke-width="1.5" fill="none" opacity=".55">
+      <path d="M336 200 L230 150 L120 210 L60 120"/><path d="M230 150 L200 60"/><path d="M336 400 L210 450 L110 390 L40 470"/>
+      <path d="M210 450 L250 560"/><path d="M120 210 L110 390"/>
+      <path d="M944 200 L1050 140 L1170 200 L1230 110"/><path d="M1050 140 L1090 50"/><path d="M944 400 L1070 460 L1180 400 L1250 500"/>
+      <path d="M1070 460 L1030 575"/><path d="M1170 200 L1180 400"/>
+    </g>
+    <g stroke-width="2">
+      <circle cx="230" cy="150" r="13" fill="#0c4a6e" stroke="#38bdf8"/><circle cx="120" cy="210" r="9" fill="#0c4a6e" stroke="#38bdf8"/>
+      <circle cx="60" cy="120" r="6" fill="#0f172a" stroke="#22d3ee"/><circle cx="200" cy="60" r="7" fill="#0f172a" stroke="#22d3ee"/>
+      <circle cx="210" cy="450" r="13" fill="#1e293b" stroke="#f59e0b"/><circle cx="110" cy="390" r="9" fill="#0c4a6e" stroke="#38bdf8"/>
+      <circle cx="40" cy="470" r="6" fill="#0f172a" stroke="#22d3ee"/><circle cx="250" cy="560" r="7" fill="#0c4a6e" stroke="#38bdf8"/>
+      <circle cx="1050" cy="140" r="13" fill="#0c4a6e" stroke="#38bdf8"/><circle cx="1170" cy="200" r="9" fill="#1e293b" stroke="#f59e0b"/>
+      <circle cx="1230" cy="110" r="6" fill="#0f172a" stroke="#22d3ee"/><circle cx="1090" cy="50" r="7" fill="#0c4a6e" stroke="#38bdf8"/>
+      <circle cx="1070" cy="460" r="13" fill="#0c4a6e" stroke="#38bdf8"/><circle cx="1180" cy="400" r="9" fill="#0c4a6e" stroke="#38bdf8"/>
+      <circle cx="1250" cy="500" r="6" fill="#0f172a" stroke="#22d3ee"/><circle cx="1030" cy="575" r="7" fill="#1e293b" stroke="#f59e0b"/>
+    </g>
+  </svg>
+  <div class="panel"></div>
+  <div class="text">
+    <div class="eyebrow" data-share-text hidden></div>
+    <h1 data-share-text></h1>
+    <div class="topics" data-share-text hidden></div>
+    <div class="footer" data-share-text hidden></div>
+  </div>
+  <script>
+    'use strict';
+    const params = new URLSearchParams(location.search);
+    if (params.get('art')) {
+      const art = document.createElement('img');
+      art.className = 'art';
+      art.alt = '';
+      art.src = params.get('art');
+      document.querySelector('svg.sky').replaceWith(art);
+    }
+    const set =(selector, value) => {
+      const element = document.querySelector(selector);
+      if (!value) { element.remove(); return null; }
+      element.hidden = false;
+      element.textContent = value;
+      return element;
+    };
+    set('.eyebrow', params.get('eyebrow'));
+    set('.footer', params.get('footer'));
+    const title = document.querySelector('h1');
+    (params.get('title') || 'Title').split('|').forEach((line, index) => {
+      if (index) title.append(document.createElement('br'));
+      title.append(line.trim());
+    });
+    const topics = document.querySelector('.topics');
+    const names = (params.get('topics') || '').split('|').map(name => name.trim()).filter(Boolean).slice(0, 3);
+    if (names.length) {
+      topics.hidden = false;
+      names.forEach((name, index) => {
+        const capsule = document.createElement('span');
+        if (names.length > 1 && index === names.length - 1) capsule.className = 'accent';
+        capsule.textContent = name;
+        topics.append(capsule);
+      });
+    } else topics.remove();
+    document.documentElement.lang = params.get('lang') || 'en';
+  </script>
+</body>
+</html>

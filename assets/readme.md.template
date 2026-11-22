@@ -1,28 +1,56 @@
-# {{skill_title}}
+# {{skill_title}} Agent Skill
 
-```mermaid
-{{mermaid_header_body}}
+![{{banner_alt}}](.github/readme-banner.png)
+
+{{concrete_summary_naming_what_the_agent_gets_and_what_it_checks}}
+
+{{draft_status_line_when_the_skill_has_no_scripts_or_no_assets}}
+
+## Install
+
+```sh
+npx skills add LevyBytes/{{repository_name}} -g
 ```
 
-{{professional_brief}}
+This installs the skill as `{{skill_name}}` for each coding agent it finds on your computer; without `-g` it goes into the current project only. The command needs Node.js 22.20 or later.
+
+<details>
+<summary>Install without Node.js</summary>
+
+Clone the repository into your agent's skills folder:
+
+| Agent | Command |
+| --- | --- |
+| Claude Code | `git clone https://github.com/LevyBytes/{{repository_name}} ~/.claude/skills/{{skill_name}}` |
+| Codex | `git clone https://github.com/LevyBytes/{{repository_name}} ~/.agents/skills/{{skill_name}}` |
+
+</details>
+
+## Use
+
+Ask your agent about {{subject}} as usual; it loads the skill when a task matches. You can also call it by name with `/{{skill_name}}` in Claude Code or `${{skill_name}}` in Codex.
+
+{{three_or_four_example_prompts_each_answered_by_a_named_reference_page}}
+
+## What's inside
+
+{{table_of_areas_with_exact_counts_linked_to_readable_indexes}}
+
+{{multi_skill_only_one_heading_per_subskill_with_a_search_friendly_description_of_what_it_holds}}
+
+{{version_and_usage_limits}}
+
+## When agents load this skill
 
 {{skill_description_exact}}
-
-## What this skill helps with
-
-{{useful_capabilities_with_reference_links}}
-
-{{complete_subskills_section_if_applicable}}
 
 ## The work behind the references
 
 {{truthful_summary_of_interpretation_organization_and_verification}}
 
-## Start here
+## Contributing
 
-Start with [SKILL.md](SKILL.md) and follow its context routes.
-
-{{relevant_usage_and_version_limits}}
+Pull requests are accepted from approved contributors only. To propose a fix or a feature, first open an issue that describes the change your pull request would make, such as {{example_change}}. The maintainer reviews the issue and your GitHub account, then approves or declines. New maintainers are approved the same way. See [CONTRIBUTING](.github/CONTRIBUTING.md).
 
 ## Sources and license
 

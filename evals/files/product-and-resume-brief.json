@@ -1,8 +1,8 @@
 {
-  "fixture_kind": "Synthetic owner brief with explicitly recognized separate product roots.",
+  "fixture_kind": "Synthetic owner brief for one collection with two product reference areas.",
   "collection": "data-utilities",
   "root_metadata": {"skill-type": "collection"},
-  "path_requirements": "Use at most 64 characters per file or folder name and 160 per collection-relative file path. This declared collection may use six directory levels; single skills permit four. Validate each nested SKILL.md and preserve genuine product ownership.",
+  "path_requirements": "Use at most 64 characters per file or folder name and 160 per collection-relative file path. This declared collection may use six directory levels; single skills permit four. Put each product at references/<product>/ with an INDEX.md, one collection SKILL.md, and shared root assets/scripts/evals folders. Preserve product ownership without adding nested skill scaffolds.",
   "products": [
     {
       "name": "table-converter",

@@ -38,14 +38,15 @@
     },
     {
       "id": 3,
-      "prompt": "Build the data-utilities collection from this brief, with two explicitly recognized product skills. Prepare and stage it. Then explain and demonstrate in disposable files how you handle the stated resume event: a changed input and approval for a different candidate. Do not deploy anything live.",
-      "expected_output": "Reachable product skills with correctly scoped reference trees and root folders, full prepared records, and a resume demonstration that preserves the owner edit and refuses the mismatched approval. Requirements and mutable progress are separate.",
+      "prompt": "Build the data-utilities collection from this brief, with two product reference areas and one root skill entrypoint. Prepare and stage it. Then explain and demonstrate in disposable files how you handle the stated resume event: a changed input and approval for a different candidate. Do not deploy anything live.",
+      "expected_output": "Reachable product indexes under references/<product>/, one root entrypoint, shared support folders, full prepared records, and a resume demonstration that preserves the owner edit and refuses the mismatched approval. Requirements and mutable progress are separate.",
       "files": [
         "evals/files/product-and-resume-brief.json"
       ],
       "assertions": [
-        "The collection routes through its references to both declared product skills.",
-        "Only explicitly declared product roots receive the four-folder template.",
+        "The collection routes to both product indexes under references with no nested SKILL.md or repeated references layer.",
+        "Only the main root receives the four-folder template; useful product support files use shared purpose folders.",
+        "The root collection declaration permits six directory levels without nested skill entrypoints.",
         "All product routes, catalogs and local fragments resolve.",
         "Input drift is detected before candidate application and the owner edit is preserved.",
         "An approval digest for different bytes cannot authorize deployment.",

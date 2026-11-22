@@ -18,15 +18,15 @@ The same unwaivable check runs during verify, render and preparation before appl
 It enforces the [name and path bounds](../authoring/organization-and-naming.md):
 64 characters per filename (including extension) or folder name, 160 characters
 per repository-relative file path, four directory levels for single skills and six
-for declared collections with valid nested entrypoints. Targets of 48, 100 and 4
+for declared collections. Targets of 48, 100 and 4
 produce warnings without failure. Counts use Unicode code points, not byte lengths.
 All shipped file types and empty directories are included; product roots do not
 reset the collection-relative budget. Temporary staging-parent length is excluded.
 These hard failures cannot be waived through contextual dispositions.
-The root metadata `skill-type: collection` must agree with nested `SKILL.md`
-contents. A false declaration, missing declaration or malformed member fails.
+The root metadata `skill-type: collection` selects the collection profile without requiring nested entrypoints. Unknown declaration values fail. Existing nested `SKILL.md` files require that declaration, must be inside references and must validate independently.
 It resolves local Markdown/HTML links, explicit IDs and heading fragments, catalogs and
-reachability from the main entrypoint. Product entrypoints must be reachable through routes.
+reachability from the main entrypoint. Product indexes must be reachable through routes.
+The root Context Router links into references, including product indexes or valid existing reference-contained entrypoints. Product documentation outside references and repeated empty product scaffolds fail verification, even when listed as explicit roots. The main root alone owns the required support folders.
 
 Binary files are preserved; the text line cap applies to decoded reference material.
 Heading slugs follow the bundled parser convention. Hosting platforms may use different
@@ -36,6 +36,8 @@ External URLs are not fetched by verification. Review source availability separa
 The verifier cannot establish semantic naming, correct API ownership, completeness of
 paraphrases, lawful reuse, activation quality or application behavior. Report those as
 separate review/test results. “Structural checks passed” is not whole-skill certification.
+Stubs, website chrome and dead-end routes pass these checks; run the
+[reference quality audit](reference-quality.md) for them.
 
 Review grouping by context type separately: inspect the actual subject, API owner
 and workflow of each routed document. Reject alphabetical buckets, lexical ranges
@@ -47,6 +49,11 @@ Only suspect naming and custom-HTML findings allow contextual dispositions. Bind
 to path, current SHA-256, finding code and a specific rationale. Hard structural failures
 cannot be waived. A stale or unmatched disposition is rejected. Examples that resemble
 HTML may need escaping or inline code, not a waiver.
+
+Pass `verify --dispositions /external/work/review.json` to use a reviewed JSON list.
+Each entry contains `path`, `code`, `sha256` and `reason`; paths are relative to the skill.
+The file must stay outside the skill. Accepted entries remain visible in the report.
+Changing the reviewed bytes invalidates their dispositions and requires a new judgment.
 
 Keep the report's failed checks visible. Fix defective validators using positive and
 negative fixtures, then rerun affected checks. Do not delete inconvenient findings.

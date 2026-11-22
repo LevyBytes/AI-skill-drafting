@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>README banner</title>
+  <!--
+    A 1280 x 320 README banner in the skill library's card colors. URL parameters:
+      eyebrow   the library name, in the brand node's style
+      title     the skill's name
+      topics    up to three capsules separated by |; the last one uses the accent style
+      art       optional: a 1280 x 320 transparent SVG drawn on both sides instead of the shared constellation
+    Screenshot it with a headless browser at exactly 1280 x 320. Elements marked data-share-text are the text a layout
+    check measures.
+  -->
+  <style>
+    :root {
+      --page: #0b1120; --brand: #0f172a; --brand-fg: #67e8f9; --brand-line: #22d3ee;
+      --skill: #172554; --skill-fg: #eff6ff; --skill-line: #60a5fa;
+      --topic: #0c4a6e; --topic-fg: #bae6fd; --topic-line: #38bdf8;
+      --accent: #1e293b; --accent-fg: #fcd34d; --accent-line: #f59e0b;
+      --sans: "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+    }
+    html, body { margin: 0; width: 1280px; height: 320px; overflow: hidden; }
+    body { position: relative; background: var(--page); color: var(--skill-fg); font-family: var(--sans); }
+    svg.sky, img.art { position: absolute; inset: 0; width: 1280px; height: 320px; }
+    .panel { position: absolute; left: 240px; top: 32px; width: 800px; height: 256px; box-sizing: border-box; border: 2px solid var(--skill-line);
+      border-radius: 24px; background: var(--skill); box-shadow: 0 0 0 8px rgba(96, 165, 250, .08); }
+    .text { position: absolute; left: 256px; top: 32px; width: 768px; height: 256px; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 16px; text-align: center; }
+    .eyebrow { font-family: var(--mono); font-size: 16px; letter-spacing: .2em; color: var(--brand-fg); padding: 6px 14px; border: 2px solid var(--brand-line);
+      border-radius: 8px; background: var(--brand); }
+    h1 { margin: 0; font-size: 60px; line-height: 1.05; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+    .topics { display: flex; flex-wrap: nowrap; justify-content: center; gap: 10px; }
+    .topics span { font-size: 18px; padding: 7px 15px; border-radius: 999px; border: 1px solid var(--topic-line); background: var(--topic); color: var(--topic-fg); white-space: nowrap; }
+    .topics span.accent { border-color: var(--accent-line); background: var(--accent); color: var(--accent-fg); }
+  </style>
+</head>
+<body>
+  <svg class="sky" viewBox="0 0 1280 320" aria-hidden="true">
+    <g stroke="#38bdf8" stroke-width="1.5" fill="none" opacity=".55">
+      <path d="M240 110 L170 70 L90 110 L40 50"/><path d="M170 70 L150 24"/><path d="M240 210 L160 250 L80 210 L30 270"/><path d="M90 110 L80 210"/>
+      <path d="M1040 110 L1110 70 L1190 110 L1240 50"/><path d="M1110 70 L1130 24"/><path d="M1040 210 L1120 250 L1200 210 L1250 280"/><path d="M1190 110 L1200 210"/>
+    </g>
+    <g stroke-width="2">
+      <circle cx="170" cy="70" r="10" fill="#0c4a6e" stroke="#38bdf8"/><circle cx="90" cy="110" r="7" fill="#0c4a6e" stroke="#38bdf8"/>
+      <circle cx="40" cy="50" r="5" fill="#0f172a" stroke="#22d3ee"/><circle cx="150" cy="24" r="5" fill="#0f172a" stroke="#22d3ee"/>
+      <circle cx="160" cy="250" r="10" fill="#1e293b" stroke="#f59e0b"/><circle cx="80" cy="210" r="7" fill="#0c4a6e" stroke="#38bdf8"/>
+      <circle cx="30" cy="270" r="5" fill="#0f172a" stroke="#22d3ee"/>
+      <circle cx="1110" cy="70" r="10" fill="#0c4a6e" stroke="#38bdf8"/><circle cx="1190" cy="110" r="7" fill="#1e293b" stroke="#f59e0b"/>
+      <circle cx="1240" cy="50" r="5" fill="#0f172a" stroke="#22d3ee"/><circle cx="1130" cy="24" r="5" fill="#0c4a6e" stroke="#38bdf8"/>
+      <circle cx="1120" cy="250" r="10" fill="#0c4a6e" stroke="#38bdf8"/><circle cx="1200" cy="210" r="7" fill="#0c4a6e" stroke="#38bdf8"/>
+      <circle cx="1250" cy="280" r="5" fill="#0f172a" stroke="#22d3ee"/>
+    </g>
+  </svg>
+  <div class="panel"></div>
+  <div class="text">
+    <div class="eyebrow" data-share-text hidden></div>
+    <h1 data-share-text></h1>
+    <div class="topics" data-share-text hidden></div>
+  </div>
+  <script>
+    'use strict';
+    const params = new URLSearchParams(location.search);
+    if (params.get('art')) {
+      const art = document.createElement('img');
+      art.className = 'art';
+      art.alt = '';
+      art.src = params.get('art');
+      document.querySelector('svg.sky').replaceWith(art);
+    }
+    const eyebrow = document.querySelector('.eyebrow');
+    if (params.get('eyebrow')) { eyebrow.hidden = false; eyebrow.textContent = params.get('eyebrow'); } else eyebrow.remove();
+    document.querySelector('h1').textContent = params.get('title') || 'Title';
+    const topics = document.querySelector('.topics');
+    const names = (params.get('topics') || '').split('|').map(name => name.trim()).filter(Boolean).slice(0, 3);
+    if (names.length) {
+      topics.hidden = false;
+      names.forEach((name, index) => {
+        const capsule = document.createElement('span');
+        if (names.length > 1 && index === names.length - 1) capsule.className = 'accent';
+        capsule.textContent = name;
+        topics.append(capsule);
+      });
+    } else topics.remove();
+  </script>
+</body>
+</html>
