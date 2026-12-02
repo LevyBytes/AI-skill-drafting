@@ -64,12 +64,13 @@ def tokens(text):
     return math.ceil(len(text) / 4)
 
 
-def audit(root, out=None, samples=3):
-    root, paths, folders, texts = load(root)
+def audit(root, out=None, samples=3, proposal=None):
+    root, paths, folders, texts = load(root, proposal)
     if out is not None:
         out = Path(out).absolute()
-        require(not out.is_relative_to(root), f"Report path is inside the skill: {out}. "
-                f"Expected: a file outside {root}. Try: a work folder outside the skill.")
+        for folder in (root,) if proposal is None else (root, Path(proposal).absolute()):
+            require(not out.is_relative_to(folder), f"Report path is inside the skill: {out}. "
+                    f"Expected: a file outside {folder}. Try: a work folder outside the skill.")
     findings = []
 
     def add(code, path, detail=None, confidence=None):

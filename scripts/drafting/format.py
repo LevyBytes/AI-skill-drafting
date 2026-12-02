@@ -4,7 +4,7 @@ import re
 import yaml
 from .storage import Refusal, require
 
-SECTIONS = ["Context Router", "Language Translations", "Context For Open Source"]
+SECTIONS = ["Context Router", "Context For Open Source"]
 DISCLAIMER = "Skill reference documentation is interpreted content for use in open source projects. Check against [official documentation sources]({url}) when dealing with defects or issues that may come up from interpreting this skill's references."
 
 
@@ -37,7 +37,7 @@ def frontmatter(text):
     return data, text[match.end():]
 
 
-def check_entry(path, text, name, language_path, parsed):
+def check_entry(path, text, name, parsed):
     errors = []
     def check(ok, code):
         if not ok:
@@ -65,10 +65,7 @@ def check_entry(path, text, name, language_path, parsed):
         check(body.lstrip().startswith("# Context Router\n"), "entrypoint_first_section")
         check([(h["level"], h["title"]) for h in headings] == [(1, s) for s in SECTIONS], "entrypoint_sections")
         if all("# " + section + "\n" in body for section in SECTIONS):
-            router, rest = body.split("# Language Translations\n", 1)
-            language, footer = rest.split("# Context For Open Source\n", 1)
-            check(language.strip() == f"[Reference Language Selection]({language_path})", "language_section")
-            check(not re.search(r"languages\.md|non-English|Language Translations", router), "duplicate_language_route")
+            footer = body.split("# Context For Open Source\n", 1)[1]
             pattern = re.escape(DISCLAIMER).replace(re.escape("{url}"), r"https?://[^)\s]+")
             check(bool(re.fullmatch(pattern, footer.strip())), "source_disclaimer")
     except (ValueError, TypeError, yaml.YAMLError) as exc:

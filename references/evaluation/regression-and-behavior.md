@@ -3,8 +3,15 @@
 Open when proving the authoring tools prevent a known defect.
 
 Run `scripts/tests/run.py --work <new-disjoint-test-directory>` with the selected interpreter.
+It runs every test module, then the `--self-test` of each script in `scripts/` that has one.
 Tests leave inspectable artifacts outside the skill. Set PYTHONDONTWRITEBYTECODE=1 to
 avoid caches in the installed package. Review test code before running it.
+
+Run the whole suite before a first release, and afterward only what changed:
+`--changed` asks Git for new, modified, renamed and deleted files, staged, unstaged and
+untracked, and `--files <path>...` names them instead. A test runs when it changed or
+depends on a changed file, through a Python import or a string in its code naming the
+file. `results.json` lists the changed files and those no test depends on.
 
 Pair each real defect with a failing input, repaired output and meaningful assertion:
 
@@ -18,7 +25,7 @@ Pair each real defect with a failing input, repaired output and meaningful asser
 - Dynamic properties: strict property mocks catch wrong settings; preserve valid defaults.
 - Source fidelity: preserve preambles, API ownership, complete declarations and
   tables; catch hidden literals, malformed fences and missing HTML image targets.
-- Common: 99/100/101 lines, collisions, missing translations, malformed catalogs,
+- Common: 99/100/101 lines, collisions, malformed catalogs,
   frozen-artifact drift, wrong approval, interruption/resume and safe rollback.
 - Long paths: reject page titles captured whole as names; accept reviewed short destinations.
   Exercise name lengths 63/64/65, relative paths 159/160/161, single depths 3/4/5,

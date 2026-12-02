@@ -22,10 +22,9 @@ def classify(files):
     for path in nested:
         if not path.startswith("references/"):
             errors.append({"path": path, "code": "nested_skill_outside_references"})
-        language = "languages.md" if "references" in PurePosixPath(path).parts[:-1] else "references/languages.md"
         try:
             findings = check_entry(path, files[path].decode("utf-8"),
-                                   PurePosixPath(path).parent.name, language, None)
+                                   PurePosixPath(path).parent.name, None)
         except UnicodeError:
             findings = [{"code": "invalid_utf8"}]
         if findings:

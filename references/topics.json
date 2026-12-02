@@ -13,13 +13,14 @@
     {
       "topic": "README presentation",
       "file": "references/authoring/readme-presentation.md",
-      "summary": "Open when writing a main skill README, its banner art and social card, repository description and topics, exact trigger section, contribution guide or complete subskill list.",
+      "summary": "Open when writing a main skill README, its banner art and social card, repository description and topics, exact trigger section, contribution guide, security policy or complete subskill list.",
       "keywords": [
         "skill README",
         "README branding",
         "README banner",
         "repository topics",
         "contribution guide",
+        "security policy",
         "skill summary",
         "subskill list"
       ]
@@ -41,20 +42,25 @@
       ]
     },
     {
+      "topic": "Shared skills folder",
+      "file": "references/operations/shared-skills-folder.md",
+      "summary": "Open when keeping skills in one central folder, installing one there with install_skill.py or linking them into agents' and projects' skills folders with link_skills.py, or writing a skill README's Install section.",
+      "keywords": [
+        "shared skills folder",
+        "central skills folder",
+        "link_skills.py",
+        "install_skill.py",
+        "junction",
+        "symbolic link",
+        "install"
+      ]
+    },
+    {
       "topic": "Regression and task evaluation",
       "file": "references/evaluation/index.md",
       "summary": "Open when testing authoring tools, activation, routing or task outcomes.",
       "keywords": [
         "evaluation"
-      ]
-    },
-    {
-      "topic": "Reference Language Selection",
-      "file": "references/languages.md",
-      "summary": "Open when you need a language version of references other than English.",
-      "keywords": [
-        "reference language",
-        "translated references"
       ]
     }
   ]

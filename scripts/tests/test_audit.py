@@ -7,7 +7,7 @@ from drafting.decisions import check
 from drafting.markdown import inspect
 from drafting.render import render
 from drafting.storage import encoded, tree, write_tree
-from drafting.transactions import apply, transition
+from drafting.transactions import apply, deploy, transition
 from drafting.validation import verify_files
 
 
@@ -51,9 +51,10 @@ class Audit(unittest.TestCase):
         self.files["README.md"] = b"# Guide\n\n[Setup](references/service-setup.md#service-setup)\n"
         self.assertEqual(self.codes(), set())
 
-    def test_uppercase_index_language_order(self):
-        self.files["references/INDEX.md"] = b"# Index\n\n[Languages](languages.md)\n[Setup](service-setup.md)\n"
-        self.assertIn("index_language_order", self.codes())
+    def test_uppercase_index_language_selector(self):
+        self.files["references/languages.md"] = b"# Reference language selection\n\nEvery page is in English.\n"
+        self.files["references/INDEX.md"] = b"# Index\n\n[Setup](service-setup.md)\n[Languages](languages.md)\n"
+        self.assertIn("language_selector", self.codes())
 
     def test_license_and_notice_preservation(self):
         for path in ("LICENSE", "NOTICE.txt", "product/COPYING"):
@@ -66,14 +67,15 @@ class Audit(unittest.TestCase):
 
     def test_missing_journal_newline_refuses_before_write(self):
         root = prepared()
+        report = apply(root / "work")
         with self.assertRaises(RuntimeError):
-            apply(root / "work", stop_after=1)
-        event = root / "work/apply.jsonl"
+            deploy(root / "work", root / "live", report["digest"], "Fixture approval", stop_after=1)
+        event = root / "work/deploy_outcomes.jsonl"
         event.write_bytes(event.read_bytes().rstrip(b"\n"))
-        before = tree(root / "work/candidate/example-skill")
+        before = tree(root / "live")
         with self.assertRaisesRegex(ValueError, "Incomplete journal"):
-            apply(root / "work")
-        self.assertEqual(before, tree(root / "work/candidate/example-skill"))
+            deploy(root / "work", root / "live", report["digest"], "Fixture approval")
+        self.assertEqual(before, tree(root / "live"))
 
     def test_file_directory_conflict_refuses_before_other_edits(self):
         root = workspace()

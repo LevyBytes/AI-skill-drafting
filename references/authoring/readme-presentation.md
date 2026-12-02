@@ -1,6 +1,6 @@
 # Main README presentation
 
-Open when drafting or revising a main skill README, its banner, social card, repository description, topics or contribution guide.
+Open when drafting or revising a main skill README, its banner, social card, repository description, topics, contribution guide or security policy.
 
 This is the owner's library presentation pattern, not an Agent Skills specification requirement. Approval of one repository's result does not approve unrelated README prose or skill changes.
 
@@ -18,7 +18,7 @@ Start from the [README template](../../assets/readme.md.template) and replace ev
 ## Writing the remainder
 
 - **Concrete and exact:** name specific things, versions and agents. Count pages, operators or files from the package itself; never estimate.
-- **Install:** keep the template's `npx skills add` command and the clone table. Clone commands name the target folder after the skill's `name`, which usually differs from the repository name; the prose states no rules for the reader.
+- **Install:** keep the template's Install section: a paragraph on one shared skills folder and the storage linking saves, then collapsed Windows directions and collapsed Linux directions. Each opens with the shell its commands run in and `install_skill.py`, downloaded and run for this skill, then gives every step by hand, each command explained: saving `DEVSKILLS`, the folders, the clone, `link_skills.py` and the four link commands, as [Shared skills folder](../operations/shared-skills-folder.md) describes. Fill in the repository and the skill's `name`, which names every folder and link; the clone line adds "and in lowercase" when the repository name has capitals. Skill-drafting's own README runs both scripts from its `scripts` folder, so it has no second clone.
 - **Tone:** describe and offer; never order the reader. Write "You can also call it with" rather than "type", and "explains what to match" rather than "read this first". Policy statements the owner set, such as the contribution policy, are the exception.
 - **Example prompts:** three or four, each answered by a reference page you opened. For an early draft, use lookup and explanation prompts; never imply scripts, automation or evaluations the package does not have.
 - **What's inside:** a table of areas with exact counts, each linked to a readable index.
@@ -40,9 +40,11 @@ Task links point to the relevant Markdown reference or readable subject index. C
 - **Description:** start with "Agent skill for", name the subject and version, and keep it to 156 characters so GitHub's " - owner/repository" suffix stays under the 200-character cut in every preview.
 - **Topics:** at most 20; lowercase letters, numbers and hyphens; 50 characters or fewer. Every repository carries `agent-kaizen`. Choose the rest per skill for discovery: GitHub's repository search matches the name, description and topics by default, so prefer the exact terms people search (product, API, tool and file names) over very large generic topics. Propose only topics that other repositories already use, and note how many: GitHub's repository search for `topic:<topic>` gives the count. A page at `github.com/topics/<topic>` is not served for every topic in use (for example, `davinci-resolve` returns 404 while hundreds of repositories carry it), so a missing page is no reason to drop a topic. The topic box's suggestions are the final word on spelling; when it offers a different form, take the suggested one.
 
-## Contribution guide
+## Contribution guide and security policy
 
-Copy the [contribution guide template](../../assets/contributing.md.template) to `.github/CONTRIBUTING.md`. Pull requests come from approved contributors only, after an issue the maintainer reviews together with the contributor's GitHub account; new maintainers are approved the same way. The README's Contributing section states the same policy and links the guide.
+Copy the [contribution guide template](../../assets/contributing.md.template) to `.github/CONTRIBUTING.md`. Pull requests come from approved contributors only, after an issue the maintainer reviews together with the contributor's GitHub account; new maintainers are approved the same way. When the skill has tests, step 3 names the command that runs them, and the guide ends by sending security reports to SECURITY.md. The README's Contributing section states the same policy and links the guide.
+
+Write `SECURITY.md` at the repository root from the [security policy template](../../assets/security.md.template). Its opening says whether the skill holds pages only, pages and example code, or scripts. Its design bullets give each script's network use, the programs it starts and the files it writes only as checked in the code, and link a script reference page that lists them. When the repository's owner keeps a `FUNDING.yml`, copy it unchanged to `.github/FUNDING.yml`.
 
 ## Exact Sources and license section
 
@@ -60,8 +62,9 @@ No additional paragraphs, attribution lists, bundled-license lists, subheadings 
 
 ## Review checks
 
-- The heading, banner, summary and status line come first, in that order; `.github/readme-banner.png` and `.github/CONTRIBUTING.md` exist.
+- The heading, banner, summary and status line come first, in that order; `.github/readme-banner.png`, `.github/CONTRIBUTING.md` and `SECURITY.md` exist.
 - The trigger section equals the parsed frontmatter description exactly.
+- The Install section matches the template with this skill's repository and skill names, every command parses in PowerShell or bash, and the `install_skill.py` and `link_skills.py` links open the scripts on GitHub.
 - Every count is recomputed from the package; every example prompt's reference page exists.
 - Every local link resolves; no template tokens remain; files use LF line endings.
 - The banner and card were rendered and checked at their exact sizes, with this skill's own art.

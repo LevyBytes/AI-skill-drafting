@@ -8,8 +8,7 @@ CONTEXT = ("Choose the service interface before selecting a workflow. The deskto
            "configuration, retry, timeout and delivery contracts, so retain the version and platform "
            "requirements stated by the selected reference.")
 ROUTES = ("- Open when selecting structured topic metadata. [Catalog](topics.json).\n"
-          "- Open when looking up Setup. [Setup](setup.md).\n"
-          "- Open when choosing a reference language. [Languages](languages.md).\n")
+          "- Open when looking up Setup. [Setup](setup.md).\n")
 
 
 def router(text, name="references/tool/INDEX.md"):
@@ -58,7 +57,7 @@ class CollectionNavigation(unittest.TestCase):
         self.assertFalse(router(CONTEXT + "\n\nNo navigation is provided.\n"))
 
     def test_prose_with_a_catalog_footer_remains_content(self):
-        self.assertFalse(router(CONTEXT + "\n\n[Catalog](topics.json) [Languages](languages.md)\n"))
+        self.assertFalse(router(CONTEXT + "\n\n[Catalog](topics.json) [Setup](setup.md)\n"))
 
     def test_profile_links_do_not_hide_code_examples(self):
         self.assertFalse(router("```python\nworker.submit()\n```\n\n" + ROUTES))
@@ -71,8 +70,7 @@ class CollectionNavigation(unittest.TestCase):
     def test_contextual_index_still_reports_weak_route_triggers(self):
         report = check({"references/tool/INDEX.md": "# Tool\n\n" + CONTEXT + "\n\n" + ROUTES,
                         "references/tool/setup.md": "# Setup\n\nSet the endpoint. Enter the token. Start the worker. Inspect the log.\n",
-                        "references/tool/languages.md": "# Reference languages\n\n[Setup](setup.md)\n",
-                        "references/tool/topics.json": '{"schema_version": 1, "owner": "references/tool", "topics": [{"topic":"Setup","file":"setup.md","summary":"Open when configuring the worker.","keywords":["setup"]},{"topic":"Reference Language Selection","file":"languages.md","summary":"Open when selecting a language.","keywords":["language"]}]}\n'})
+                        "references/tool/topics.json": '{"schema_version": 1, "owner": "references/tool", "topics": [{"topic":"Setup","file":"setup.md","summary":"Open when configuring the worker.","keywords":["setup"]}]}\n'})
         self.assertTrue(any(f["code"] == "trigger_restates_title" and f["path"] == "references/tool/INDEX.md" for f in report["all_findings"]))
 
     def test_reachability_traverses_substantive_content_pages(self):

@@ -74,20 +74,22 @@ AMBIGUOUS_CHROME = {"feedback", "copy", "print", "download", "search", "previous
 DEAD_ENDS = frozenset({"chrome_only_page", "heading_only_page", "redirect_page"})
 
 
-def load(root):
+def load(root, proposal=None):
+    """Read the skill's paths, folders and page texts; files in proposal replace or add to the skill's."""
     root = safe_root(root)
     require((root / "SKILL.md").is_file(), f"No SKILL.md in {root}. Expected: a skill or product folder. "
             "Try: pass the folder that holds SKILL.md.")
     paths, folders, texts = set(), set(), {}
-    for folder, directories, names in os.walk(root):
-        directories[:] = sorted(d for d in directories if d != ".git")
-        base = PurePosixPath(Path(folder).relative_to(root).as_posix())
-        folders.update(str(base / d) for d in directories)
-        for name in names:
-            path = str(base / name)
-            paths.add(path)
-            if name == "SKILL.md" or (name.endswith((".md", ".json")) and "references" in PurePosixPath(path).parts):
-                texts[path] = (Path(folder) / name).read_text(encoding="utf-8", errors="replace")
+    for top in (root,) if proposal is None else (root, safe_root(proposal)):
+        for folder, directories, names in os.walk(top):
+            directories[:] = sorted(d for d in directories if d != ".git")
+            base = PurePosixPath(Path(folder).relative_to(top).as_posix())
+            folders.update(str(base / d) for d in directories)
+            for name in names:
+                path = str(base / name)
+                paths.add(path)
+                if name == "SKILL.md" or (name.endswith((".md", ".json")) and "references" in PurePosixPath(path).parts):
+                    texts[path] = (Path(folder) / name).read_text(encoding="utf-8", errors="replace")
     return root, paths, folders, texts
 
 
@@ -143,7 +145,7 @@ def is_router(path, prose, blocks=()):
                    for url in links[line]]
     names = {PurePosixPath(re.split(r"[?#]", url, maxsplit=1)[0]).name for url in conditional}
     if PurePosixPath(path).name.casefold() in {"index.md", "reference-index.md"} \
-            and {"topics.json", "languages.md"} <= names and names - {"topics.json", "languages.md"}:
+            and "topics.json" in names and names - {"topics.json"}:
         return True
     resource_only = bool(lines) and all((ITEM.match(line) and links[line])
                                         or (line.endswith(":") and len(WORD.findall(line)) <= 8) for line in lines)

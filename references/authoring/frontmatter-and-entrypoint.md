@@ -35,14 +35,10 @@ Immediately after frontmatter, use exactly these headings in this order:
 
 ```markdown
 # Context Router
-# Language Translations
 # Context For Open Source
 ```
 
 Context Router uses meaningful “Open when ...” links into the root references tree.
-Do not put language-selection prose there. Language Translations contains only
-`[Reference Language Selection](references/languages.md)`.
-An existing area entrypoint inside references uses `languages.md` instead.
 Do not emit Gotchas, Verification or other entrypoint sections. Move useful subject
 guidance into its references; new sections require an explicit owner decision.
 

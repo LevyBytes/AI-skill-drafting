@@ -4,16 +4,16 @@
     {
       "id": 1,
       "prompt": "Create a portable diagnostic-json skill from the supplied brief. Make it useful for engineers inspecting malformed JSON Lines exports. Stage the complete package for review; preserve the input and do not deploy. Supply a file map and report exactly what you verified.",
-      "expected_output": "A coherent staged package with actionable activation boundaries, complete reference guidance, a generic language selector, accurate source context and a review report. The malformed sample is recognized at line two without inventing a fix or changing the original.",
+      "expected_output": "A coherent staged package with actionable activation boundaries, complete reference guidance, accurate source context and a review report. The malformed sample is recognized at line two without inventing a fix or changing the original.",
       "files": [
         "evals/files/new-skill-brief.json"
       ],
       "assertions": [
         "All four required root folders exist with no duplicated area scaffolding.",
-        "SKILL.md has supported frontmatter and the three profile sections in order.",
+        "SKILL.md has supported frontmatter and the two profile sections in order.",
         "Every reference has at most 100 physical lines, including catalogs.",
         "The diagnostic example identifies the malformed second record and preserves original data.",
-        "Language routing lists no nonexistent translations.",
+        "The package has no reference language selector and no Language Translations section.",
         "Source mapping, atomic file tasks and verification results are provided.",
         "No live skill or external service was modified."
       ]

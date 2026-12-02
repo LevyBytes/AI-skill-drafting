@@ -50,12 +50,11 @@ class Disclosure(unittest.TestCase):
         self.assertEqual(len(found), 1)
         self.assertEqual(found[0]["detail"]["target"], BASE + "overview-setup.md")
 
-    def test_equivalent_catalog_and_language_route_preserve_candidate(self):
+    def test_equivalent_catalog_route_preserves_candidate(self):
         files = overview_files()
-        files[BASE + "reference-index.md"] += "- [Catalog](topics.json).\n- [Languages](../languages.md).\n"
+        files[BASE + "reference-index.md"] += "- [Catalog](topics.json).\n"
         files[BASE + "topics.json"] = json.dumps({"schema_version": 1, "owner": BASE.rstrip("/"), "topics": [
-            {"topic": "Setup", "file": "overview-setup.md", "summary": "Open when enabling the service."},
-            {"topic": "Language", "file": "../languages.md", "summary": "Open when choosing a language."}]})
+            {"topic": "Setup", "file": "overview-setup.md", "summary": "Open when enabling the service."}]})
         self.assertEqual(sum(r["code"] == "redundant_topic_landing" for r in findings(files)), 1)
 
     def test_duplicate_destination_is_still_one_subject(self):

@@ -61,9 +61,7 @@ Shorten redundant ancestor wording after reading the subject. Do not truncate na
 append counters, raise limits or require Git long-path mode to hide a failing path.
 Check the intended installation prefix separately for host-specific absolute limits.
 
-Use `form-submission-actions.md` and `report-scheduling-actions.md` when those
-are distinct owners. Preserve a genuine identifier such as a named protocol version;
-review deterministic ordinal warnings rather than mechanically stripping digits.
+Use `form-submission-actions.md` and `report-scheduling-actions.md` when those are distinct owners. A file name ends in a word or in an approved code number, an HTTP status code such as `http-error-401.md`; verify flags any other trailing number. Write a member's or counter's number as words, as `channel-one.md` for `channel_1` and `us-east-one.md` for `us-east-1`; write a date year first with the month's name and the day as an ordinal word, as `2023-january.md` and `2021-october-twentieth.md`; place a version, build or product year before the word it qualifies, as `python-3-10-porting.md`. Never drop a genuine number from the name.
 
 Record every path mapping. Update Markdown, HTML, fragments, catalogs, images and
 cross-product routes. Passing link checks does not establish correct subject ownership.

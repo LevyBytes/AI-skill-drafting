@@ -59,7 +59,7 @@ def render(spec):
             roots.append(root)
         front = member["frontmatter"]
         require(is_main or front["name"] == PurePosixPath(root).name, "Product area name must match its folder")
-        routes, entries, language_rows = [], [], []
+        routes, entries = [], []
         for item in member["topics"]:
             path = relative(item["file"])
             require(path.startswith("references/") and path.endswith(".md"), "Topic must be reference Markdown")
@@ -69,14 +69,6 @@ def render(spec):
             put(prefix + path, body)
             routes.append(f'- {item["summary"]} [{item["topic"]}]({path}).')
             entries.append({**{k: item[k] for k in ("topic", "summary", "keywords")}, "file": path})
-        for row in member.get("translations", []):
-            source, translated = relative(row["source"]), relative(row["file"])
-            require(source.startswith("references/") and translated.startswith("references/"), "Translation source or path")
-            if not is_main:
-                source, translated = source.removeprefix("references/"), translated.removeprefix("references/")
-            require(prefix + source in files, "Translation source or path")
-            put(prefix + translated, row["content"])
-            language_rows.append(f'- {row["language"]}: [{row["label"]}]({posixpath.relpath(translated, "references" if is_main else ".")}) for `{source}`.')
         for product in member.get("products", []):
             path = relative(product["root"]) + "/INDEX.md"
             require(path.startswith("references/"), "Product reference areas must be under references/")
@@ -85,15 +77,13 @@ def render(spec):
             entries.append({"topic": product["label"], "file": destination,
                             "summary": product["summary"], "keywords": [product["label"]]})
         area = "references/" if is_main else ""
-        put(prefix + area + "languages.md", template("languages.md.template", translations="\n".join(language_rows) or "No translated references are bundled. Use the linked English topics and disclose that fallback.", english="\n".join(f'- [{e["topic"]}]({posixpath.relpath(e["file"], area or ".")})' for e in entries)))
-        entries.append({"topic": "Reference Language Selection", "file": area + "languages.md", "summary": "Open when you need a language version of references other than English.", "keywords": ["reference language", "translated references"]})
         put(prefix + area + "topics.json", template("catalog.json.template", owner=json.dumps(root), topics=json.dumps(entries, ensure_ascii=False, indent=2)))
         if is_main:
             put("SKILL.md", template("entrypoint.md.template", frontmatter=front_matter(front), routes="\n".join(routes), source=member["official_source"]))
             for folder in ("assets", "scripts", "evals"):
                 put(folder + "/.gitkeep", b"")
         else:
-            put(prefix + "INDEX.md", "\n".join(routes) + f'\n\n[Official documentation]({member["official_source"]})\n\n[Reference Language Selection](languages.md)\n')
+            put(prefix + "INDEX.md", "\n".join(routes) + f'\n\n[Official documentation]({member["official_source"]})\n')
     for path, content in spec.get("files", {}).items():
         put(path, content)
     require(roots.count(".") == 1, "One main root required")

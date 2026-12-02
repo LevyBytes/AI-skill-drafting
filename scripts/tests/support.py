@@ -38,7 +38,8 @@ def prepared(before=None, after=None):
         after, _ = render(spec())
     before = {} if before is None else before
     write_tree(root / "live", before)
-    write_tree(root / "proposal", after)
+    # The stage holds only the files the change edits.
+    write_tree(root / "proposal", {p: data for p, data in after.items() if before.get(p) != data})
     (root / "requirements.md").write_text("Frozen fixture requirements.\n", encoding="utf-8")
     save(root / "decisions.json", decisions(before, after))
     prepare(root / "live", root / "proposal", root / "work", root / "requirements.md", root / "decisions.json")

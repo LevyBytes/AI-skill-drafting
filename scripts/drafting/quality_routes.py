@@ -162,9 +162,9 @@ def inspect_routes(routes, junk, index, add, headings=None):
     for item in routes:
         groups[item["source"]].append(item)
     for source, items in groups.items():
-        named = [r for r in items if r["trigger"].strip() and not r["target"].endswith((".json", "languages.md"))]
+        named = [r for r in items if r["trigger"].strip() and not r["target"].endswith(".json")]
         navigable = [r for r in items if (r["trigger"].strip() or r.get("item"))
-                     and not r["target"].endswith((".json", "languages.md"))]
+                     and not r["target"].endswith(".json")]
         repeats = Counter(r["target"] for r in items if not r["target"].endswith(".json"))
         for target, times in repeats.items():
             if times > 1:

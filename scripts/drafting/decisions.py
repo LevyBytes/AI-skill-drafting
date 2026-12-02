@@ -1,4 +1,4 @@
-"""Require complete human/model dispositions, then independently check protected bytes."""
+"""Require a disposition for every changed, moved or removed input, then independently check protected bytes."""
 from collections import Counter
 from pathlib import PurePosixPath
 from .contracts import validate
@@ -13,8 +13,12 @@ def check(before, after, decisions, evidence):
             require(after.get(path) == data, "Existing license/notice must retain its path and exact bytes: " + path)
     require(decisions.get("schema_version") == 1, "Unknown decision schema")
     records = decisions["sources"]
-    require(set(records) == set(before), "Every input needs exactly one disposition")
-    covered, preserved = set(), []
+    unknown = sorted(set(records) - set(before))
+    require(not unknown, "A disposition names a file the input does not hold: " + ", ".join(unknown[:5]))
+    undecided = sorted(p for p in before if after.get(p) != before[p] and p not in records)
+    require(not undecided, "Every changed or removed input needs a disposition: " + ", ".join(undecided[:5]))
+    # An input without a record is unchanged: it stays at its path with its bytes, so it counts as preserved.
+    covered, preserved = {p for p in before if p not in records}, []
     for path, record in records.items():
         kind = record["action"]
         require(kind in {"preserve", "rewrite", "exclude"}, "Unknown source action")
@@ -64,4 +68,4 @@ def check(before, after, decisions, evidence):
         require(old == new, "Protected examples changed without repair evidence: " + str(sorted(sources)))
     reviews = decisions.get("reviews", {})
     require(all(isinstance(reviews.get(k), str) and reviews[k].strip() for k in ("organization", "source_fidelity", "behavior")), "Semantic review statements required")
-    return {"input_files": len(before), "output_files": len(after), "reviewed_dispositions": len(records), "limits": "Range coverage and review statements are declarations; code preservation is independently compared."}
+    return {"input_files": len(before), "output_files": len(after), "reviewed_dispositions": len(records), "unchanged_files": sum(1 for p in before if p not in records), "limits": "Range coverage and review statements are declarations; code preservation is independently compared."}

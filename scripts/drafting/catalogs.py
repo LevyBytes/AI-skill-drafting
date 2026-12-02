@@ -53,13 +53,16 @@ def check(path, value, files):
                 all(isinstance(k, str) and k.strip() for k in item["keywords"]),
                 "Catalog keywords must be strings")
         destinations.append(resolve(path, item["file"], files, value.get("owner")))
-    language = [i for i, item in enumerate(topics) if item["topic"] == LANGUAGE]
-    require(language == [len(topics)-1], "Generic language selection must appear once, last")
-    target = destinations[-1]
-    require(PurePosixPath(target).name == "languages.md", "Last target must be a language selector")
-    require(files[target].decode("utf-8").lstrip().lower().startswith("# reference language"),
-            "Language selector must be reference-language guidance, not an API Languages property")
+    require(not any(item["topic"] == LANGUAGE or is_language_selector(target, files)
+                    for item, target in zip(topics, destinations)),
+            "A skill carries no reference language selector (languages.md); remove its catalog entry and file")
     return destinations
+
+
+def is_language_selector(target, files):
+    """A languages.md that selects a reference language, as opposed to a page about a product's languages."""
+    return (PurePosixPath(target).name == "languages.md"
+            and files[target].decode("utf-8", "replace").lstrip().lower().startswith("# reference language"))
 
 
 def inspect(path, files):

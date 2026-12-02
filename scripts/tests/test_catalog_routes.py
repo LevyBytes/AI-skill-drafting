@@ -55,7 +55,10 @@ class CatalogRoutes(unittest.TestCase):
 
     def test_api_languages_property_is_not_selector(self):
         self.files["references/languages.md"] = b"# languages\n\nAvailable spelling dictionaries.\n"
-        self.assertTrue(any(e["code"] == "catalog" for e in self.errors()))
+        self.files["references/service-setup.md"] += b"\n[Spelling languages](languages.md).\n"
+        self.assertEqual(self.errors(), [])
+        self.files["references/languages.md"] = b"# Reference language selection\n\nEvery page is in English.\n"
+        self.assertTrue(any(e["code"] == "language_selector" for e in self.errors()))
 
     def test_duplicate_and_malformed_catalog_rejected(self):
         for raw in (b'{"topics":[],"topics":[]}', b'{"topics": broken}'):
@@ -64,11 +67,12 @@ class CatalogRoutes(unittest.TestCase):
 
     def test_api_languages_in_index_is_not_a_selector(self):
         self.files["references/api/languages.md"] = b"# languages\n\nAvailable spelling dictionaries.\n"
-        self.files["references/INDEX.md"] = b"# Service contexts\n\n[API language property](api/languages.md).\n[Setup](service-setup.md).\n[Reference Language Selection](languages.md).\n"
+        self.files["references/INDEX.md"] = b"# Service contexts\n\n[API language property](api/languages.md).\n[Setup](service-setup.md).\n"
         self.files["references/service-setup.md"] += b"\n[Context index](INDEX.md).\n"
         self.assertEqual(self.errors(), [])
 
-    def test_real_language_selector_still_must_be_last(self):
-        self.files["references/INDEX.md"] = b"# Service contexts\n\n[Reference Language Selection](languages.md).\n[Setup](service-setup.md).\n"
+    def test_real_language_selector_is_refused(self):
+        self.files["references/languages.md"] = b"# Reference language selection\n\nEvery page is in English.\n"
+        self.files["references/INDEX.md"] = b"# Service contexts\n\n[Setup](service-setup.md).\n[Reference Language Selection](languages.md).\n"
         self.files["references/service-setup.md"] += b"\n[Context index](INDEX.md).\n"
-        self.assertTrue(any(e["code"] == "index_language_order" for e in self.errors()))
+        self.assertTrue(any(e["code"] == "language_selector" for e in self.errors()))

@@ -2,14 +2,13 @@
 
 Open when preparing a proposal that changes, splits, merges or removes source files.
 
-Every input file has one disposition: preserve, rewrite or exclude. Preserve requires
+Every input file the change replaces, moves or removes has one disposition: preserve, rewrite or exclude. An input file with no disposition stays as it is. Preserve requires
 one byte-identical output; it can rename that output. Exclude has no output and needs a
 specific reason. Rewrite lists all resulting files, a reason and reviewed source ranges.
 Ranges must cover every physical source line exactly once, including the preamble.
 
 Every output must be mapped from a source or explicitly justified as created.
-The generated manifest separately records every changed/created/removed path as one
-atomic task with before/after hashes and a diff. Unchanged files remain in inventories.
+The generated manifest records every changed, created or removed path as one task with before and after hashes and a diff, and a digest of the whole skill before and after. Unchanged files are covered by those digests; they are never copied.
 One task belongs to this owning preparation; tasks are not discovered after application.
 
 For code=preserve, connected rewrite mappings compare the multiset of protected code
@@ -28,5 +27,5 @@ Preserve the skill's own LICENSE and NOTICE exactly unless the owner separately 
 This tool profile refuses changes to existing LICENSE, LICENCE, COPYING and NOTICE
 files, including moves. A separately authorized license change needs its own reviewed flow.
 
-Keep requirements, source evidence, decisions, source maps, snapshots and rollback in
+Keep requirements, source evidence, decisions, source maps and the changed files' before and after bytes in
 the work directory. Do not ship the whole repair history inside a product skill.

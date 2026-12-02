@@ -57,6 +57,29 @@ class CLI(unittest.TestCase):
         value["skills"][0]["products"] = [{"root": "references/product-one", "label": "Product one", "summary": "Open when using product one."}]
         self.workflow(value)
 
+    def test_partial_stage_workflow(self):
+        root = workspace()
+        before, _ = render(spec(content="Prior prose to improve."))
+        after, _ = render(spec(content="Reviewed replacement prose."))
+        stage = {p: data for p, data in after.items() if before.get(p) != data}
+        write_tree(root / "example-skill", before)
+        write_tree(root / "stage", stage)
+        record = decisions(before, after)
+        record["sources"] = {p: r for p, r in record["sources"].items() if r["action"] != "preserve"}
+        save(root / "decisions.json", record)
+        (root / "requirements.md").write_bytes(b"Fixture owner profile; stage only the edited files.\n")
+        self.assertTrue(self.invoke("verify", "--input", root / "example-skill", "--proposal", root / "stage")["passed"])
+        self.invoke("quality", "--input", root / "example-skill", "--proposal", root / "stage", "--out", root / "quality.json")
+        prepared = self.invoke("prepare", "--input", root / "example-skill", "--proposal", root / "stage", "--work", root / "work", "--requirements", root / "requirements.md", "--decisions", root / "decisions.json")
+        self.assertEqual(prepared["tasks"], len(stage))
+        report = self.invoke("apply", "--work", root / "work")
+        self.assertEqual(report["digest"], prepared["candidate_digest"])
+        self.assertEqual(set(tree(root / "work/proposed")), set(stage))
+        self.invoke("deploy", "--work", root / "work", "--destination", root / "example-skill", "--approved-digest", report["digest"], "--authorization", "Disposable fixture approval")
+        self.assertEqual(tree(root / "example-skill"), after)
+        self.invoke("rollback", "--work", root / "work", "--authorization", "Disposable fixture rollback")
+        self.assertEqual(tree(root / "example-skill"), before)
+
     def test_large_corpus_workflow(self):
         # Synthetic coherent areas stress routing/application; a large binary asset is also carried unchanged.
         extra = {}

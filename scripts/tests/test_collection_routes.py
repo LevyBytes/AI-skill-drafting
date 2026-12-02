@@ -12,7 +12,7 @@ from drafting.validation import verify_files
 class CollectionRoutes(unittest.TestCase):
     def add_route(self, files, destination):
         body = files["SKILL.md"].decode()
-        marker = "# Language Translations\n"
+        marker = "# Context For Open Source\n"
         files["SKILL.md"] = body.replace(marker, f"- Open when selecting this capability. [Capability]({destination}).\n\n" + marker).encode()
 
     def test_renderer_routes_to_product_reference_indexes(self):
@@ -22,7 +22,7 @@ class CollectionRoutes(unittest.TestCase):
         value["skills"].append(child)
         value["skills"][0]["products"].append({"root": child["root"], "label": "Second product", "summary": "Open when using the second product."})
         files, roots = render(value)
-        router = files["SKILL.md"].decode().split("# Language Translations", 1)[0]
+        router = files["SKILL.md"].decode().split("# Context For Open Source", 1)[0]
         self.assertEqual(inspect(router)["links"], ["references/service-setup.md", "references/product-one/INDEX.md", "references/product-two/INDEX.md"])
         self.assertEqual(roots, ["."])
         self.assertEqual([p for p in files if p.endswith("SKILL.md")], ["SKILL.md"])
@@ -42,7 +42,7 @@ class CollectionRoutes(unittest.TestCase):
         files, _ = render(collection_spec())
         catalog = json.loads(files["references/product-one/topics.json"])
         self.assertEqual(catalog["owner"], "references/product-one")
-        self.assertEqual([t["file"] for t in catalog["topics"]], ["service-setup.md", "languages.md"])
+        self.assertEqual([t["file"] for t in catalog["topics"]], ["service-setup.md"])
 
     def test_root_cannot_route_outside_references(self):
         for target in ("scripts/action.py", "product-one/SKILL.md", "https://example.test/SKILL.md"):
@@ -69,9 +69,12 @@ class CollectionRoutes(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Declare each product"):
             render(value)
 
-    def test_product_translations_remain_in_the_same_area(self):
+    def test_renderer_writes_no_language_selector(self):
+        files, _ = render(collection_spec())
+        self.assertFalse(any(p.endswith("languages.md") for p in files))
+        self.assertNotIn(b"Language Translations", files["SKILL.md"])
+        self.assertNotIn(b"languages.md", files["references/product-one/INDEX.md"])
         value = collection_spec()
         value["skills"][1]["translations"] = [{"source": "references/service-setup.md", "file": "references/es/service-setup.md", "language": "Spanish", "label": "Configuracion", "content": "Configura el servicio.\n"}]
-        files, _ = render(value)
-        self.assertIn("references/product-one/es/service-setup.md", files)
-        self.assertIn("(es/service-setup.md)", files["references/product-one/languages.md"].decode())
+        with self.assertRaisesRegex(ValueError, "Invalid render input"):
+            render(value)

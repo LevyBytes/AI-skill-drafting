@@ -2,15 +2,13 @@
 
 Open when starting, resuming, compacting or handing off a skill-authoring task.
 
-Keep stable requirements and mutable progress separate. prepare snapshots REQUIREMENTS.md
-and binds its digest in manifest.json. status checks that snapshot plus decisions, input,
-proposal, evidence and diffs. checkpoint.json records the current review/deployment state.
+Keep stable requirements and mutable progress separate. prepare snapshots REQUIREMENTS.md and binds its digest in manifest.json. status checks that snapshot plus the decisions, the changed files' input and proposed bytes, evidence and diffs. checkpoint.json records the current review/deployment state.
 
 Before continuing after compaction or handoff:
 
 1. Read the frozen requirements in full and verify their hash through status.
 2. Read the latest owner directions, exclusions, approvals and checkpoint.
-3. Inspect the exact active candidate, prepared manifest and per-file outcomes.
+3. Inspect the proposed files, prepared manifest and per-file outcomes.
 4. Investigate unexplained changed hashes before overwriting anything.
 5. Continue only the next authorized action; stop at the owner-review gate.
 

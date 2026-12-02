@@ -57,7 +57,7 @@ def inspect(parsed, texts, paths, routers, routes, add):
         name = PurePosixPath(source)
         if name.name.casefold() not in {"index.md", "reference-index.md"}:
             continue
-        items = [r for r in groups[source] if not r["target"].endswith((".json", "languages.md"))]
+        items = [r for r in groups[source] if not r["target"].endswith(".json")]
         targets = {r["target"] for r in items}
         if len(targets) != 1:
             continue
@@ -69,11 +69,10 @@ def inspect(parsed, texts, paths, routers, routes, add):
         if not topic.name.endswith(".md") or target not in parsed:
             continue
         catalogs = {r["target"] for r in groups[source] if r["target"].endswith(".json")}
-        allowed = {source, target} | catalogs | {r["target"] for r in groups[source]
-                                                if r["target"].endswith("languages.md")}
+        allowed = {source, target} | catalogs
         if children[str(name.parent)] - allowed or str(name.parent) in parents:
             continue
-        if any({r["target"] for r in groups[c] if not r["target"].endswith("languages.md")} != targets
+        if any({r["target"] for r in groups[c]} != targets
                for c in catalogs):
             continue
         add("redundant_topic_landing", source, {"target": target, "catalogs": sorted(catalogs),

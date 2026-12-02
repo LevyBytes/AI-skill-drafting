@@ -8,7 +8,7 @@ from .quality_routes import CODE_SHAPE, mangled
 
 def useful(items):
     return [r for r in items if (r["trigger"].strip() or r.get("item"))
-            and not r["target"].endswith((".json", "languages.md"))]
+            and not r["target"].endswith(".json")]
 
 
 def inspect_topology(routes, routers, parsed, index, add):
@@ -35,8 +35,7 @@ def inspect_topology(routes, routers, parsed, index, add):
             catalog_targets = {r["target"] for r in useful(groups[catalog])}
             if targets and targets == catalog_targets:
                 add("catalog_repeats_router", catalog,
-                    {"router": source, "targets": len(targets),
-                     "language_entries": sum(r["target"].endswith("languages.md") for r in groups[catalog])})
+                    {"router": source, "targets": len(targets)})
     for source in sorted(single):
         target = single[source]
         if target in single:

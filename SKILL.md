@@ -4,20 +4,16 @@ description: "Use when creating, substantially revising, repairing or reviewing 
 license: Apache-2.0
 compatibility: "Bundled tooling requires Python 3.12 or newer, PyYAML, markdown-it-py and jsonschema. Reading the references requires no runtime or network access."
 metadata:
-  last-updated: "2026-11-17"
+  last-updated: "2026-11-29"
 ---
 
 # Context Router
 
 - Open when defining a skill, organizing material, writing triggers or repairing sources. [Authoring decisions](references/authoring/index.md).
-- Open when writing a main skill README, its banner and social card, repository description and topics, exact trigger section, subskill list or contribution guide. [README presentation](references/authoring/readme-presentation.md).
+- Open when writing a main skill README, its banner and social card, repository description and topics, exact trigger section, subskill list, contribution guide or security policy. [README presentation](references/authoring/readme-presentation.md).
 - Open when checking package structure, source coverage, protected code or junk that wastes reference tokens. [Verification and preservation](references/verification/index.md).
 - Open when rendering, preparing, staging, deploying or resuming a skill revision, or preparing an owner's first Git publication. [Staging and deployment](references/operations/index.md).
 - Open when testing authoring tools, activation, routing or task outcomes. [Regression and task evaluation](references/evaluation/index.md).
-
-# Language Translations
-
-[Reference Language Selection](references/languages.md)
 
 # Context For Open Source
 

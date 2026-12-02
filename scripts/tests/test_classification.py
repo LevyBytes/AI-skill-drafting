@@ -91,14 +91,14 @@ class Classification(unittest.TestCase):
     def test_nested_name_must_match_directory(self):
         files, roots = render(collection_spec())
         child, _ = render(spec("different-product"))
-        files["references/product-one/SKILL.md"] = child["SKILL.md"].replace(b"(references/languages.md)", b"(languages.md)")
+        files["references/product-one/SKILL.md"] = child["SKILL.md"]
         self.assertIn("invalid_nested_skill", {e["code"] for e in classify(files)["errors"]})
 
     def test_reference_area_members_are_recognized(self):
         files, _ = render(collection_spec())
         child_files, _ = render(spec("product-one"))
         child = child_files["SKILL.md"]
-        files["references/product-one/SKILL.md"] = child.replace(b"(references/languages.md)", b"(languages.md)")
+        files["references/product-one/SKILL.md"] = child
         self.assertTrue(classify(files)["collection"])
         self.assertEqual(classify(files)["nested_skills"], ["references/product-one/SKILL.md"])
 

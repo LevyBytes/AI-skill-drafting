@@ -114,7 +114,7 @@ class Quality(unittest.TestCase):
             "# Index\n\n| Topic | Open when | Read |\n| --- | --- | --- |\n"
             "| Guide | Open when restarting workers after a settings change. | [Guide](guide.md) |\n").encode()
         files["SKILL.md"] = files["SKILL.md"].replace(
-            b"# Language Translations", b"- Open when choosing a guide. [Index](references/index.md).\n\n# Language Translations")
+            b"# Context For Open Source", b"- Open when choosing a guide. [Index](references/index.md).\n\n# Context For Open Source")
         root = workspace() / "example-skill"
         write_tree(root, files)
         report = audit(root)

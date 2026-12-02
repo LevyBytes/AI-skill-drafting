@@ -12,7 +12,7 @@ from .validation import verify
 
 
 def parser():
-    root = argparse.ArgumentParser(description="Prepare and verify reviewed skill proposals; apply to a stage before authorized deployment.")
+    root = argparse.ArgumentParser(description="Prepare, verify and deploy reviewed changes to a skill. A stage, the proposal, holds only the files a change edits.")
     commands = root.add_subparsers(dest="command", required=True)
     inspect = commands.add_parser("inspect", help="Read Markdown blocks, code and source coordinates")
     inspect.add_argument("--input", type=Path, required=True)
@@ -23,11 +23,13 @@ def parser():
     check.add_argument("--input", type=Path, required=True)
     check.add_argument("--roots", nargs="+", default=["."], help="Main root and optional existing skill roots under references")
     check.add_argument("--dispositions", type=Path, help="External JSON list of reviewed, hash-bound contextual findings")
+    check.add_argument("--proposal", type=Path, help="A stage of edited files to lay over --input before verifying")
     quality = commands.add_parser("quality", help="Find junk pages, dead-end routes and wasted reference tokens without changing files")
     quality.add_argument("--input", type=Path, required=True, help="Skill or product folder that holds SKILL.md")
     quality.add_argument("--out", type=Path, help="Write every finding to this JSON file, outside the skill")
     quality.add_argument("--samples", type=int, default=3, help="Example findings printed per code")
-    prep = commands.add_parser("prepare", help="Freeze complete decisions, tasks, evidence and diffs")
+    quality.add_argument("--proposal", type=Path, help="A stage of edited files to lay over --input before auditing")
+    prep = commands.add_parser("prepare", help="Freeze a change: the edited files, their decisions, tasks, evidence and diffs")
     for name in ("input", "proposal", "work", "requirements", "decisions"):
         prep.add_argument("--" + name, type=Path, required=True)
     prep.add_argument("--evidence", type=Path)
@@ -49,11 +51,12 @@ def run(args):
         return render_to(read_json(args.spec), args.output)
     if args.command == "verify":
         dispositions = read_json(args.dispositions) if args.dispositions else ()
-        if args.dispositions and (not isinstance(dispositions, list) or args.dispositions.resolve().is_relative_to(args.input.resolve())):
+        inside = [args.input] + ([args.proposal] if args.proposal else [])
+        if args.dispositions and (not isinstance(dispositions, list) or any(args.dispositions.resolve().is_relative_to(p.resolve()) for p in inside)):
             raise ValueError("Contextual dispositions must be a JSON list stored outside the skill")
-        return verify(safe_root(args.input), args.roots, dispositions)
+        return verify(safe_root(args.input), args.roots, dispositions, safe_root(args.proposal) if args.proposal else None)
     if args.command == "quality":
-        return audit(args.input, args.out, args.samples)
+        return audit(args.input, args.out, args.samples, args.proposal)
     if args.command == "prepare":
         return prepare(args.input, args.proposal, args.work, args.requirements, args.decisions, args.evidence)
     if args.command == "status":
