@@ -25,6 +25,8 @@ MOJIBAKE = re.compile("\ufffd|\u00e2\u20ac|\u00c3[\u0080-\u00bf]")
 # A question mark where a lost character stood: quote pairs around a phrase, or an accented name before lower case.
 LOST_CHARACTER = re.compile(r"(?:^|(?<=[\s(]))\?[A-Za-z][^?\n]{0,60}?[A-Za-z.,!]\?(?=[\s.,;:)]|$)"
                             r"|\b[A-Z][a-z]+\? [a-z]{2,}")
+# A page about the replacement character shows it on purpose.
+NAMED_REPLACEMENT = re.compile(r"U\+FFFD|replacement[ _]character", re.I)
 CODE_SPAN = re.compile(r"`[^`\n]+`")
 SEPARATOR = re.compile(r"^\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?$")
 # Documentation-comment tags left in prose after their comment block was unwrapped.
@@ -38,9 +40,11 @@ BOLD_VALUE = re.compile(r"\*\*(?=\S)[^*\n]+\*\*")
 COMMAND_STEP = re.compile(r"(?:^|[.!?]\s+)(?:select|choose|press|run|set|enter|click|drag|type|save|delete)\b", re.I)
 NAVIGATION_ONLY = re.compile(r"^(?:<[^>]+>\s*)+$|^(?:\w+:\s*)?\[[^\]]*\]\([^)]+\)\.?$"
                              r"|^(?:\[[^\]]*\]\([^)]+\)[\s\W]{0,4}){2,}$")
-SEQUENCE = re.compile(r"\[(?:previous|next|continue|back)\b[^\]]*\]\(", re.I)
+SEQUENCE = re.compile(r"\[(?:previous|next|continue|back)\b[^\]]*\]\((https?:)?", re.I)
+# The sign a documentation website puts beside a code example to open a tooltip.
+TOOLTIP_SIGN = re.compile(r"(?:^|\s)\u24d8\s*$")
 DOUBLED = re.compile(r"(.+?):\s*(.+)")
-SECTION_NUMBER = re.compile(r"^(?!\d+(?:\.\d+){2,}\s*(?:\(|[Rr]elease\b))\d+(?:\.\d+)*\.?\s+(?=\S)")
+SECTION_NUMBER = re.compile(r"^(?!(?:19|20)\d\d\s)(?!\d+(?:\.\d+){2,}\s*(?:\(|[Rr]elease\b))\d+(?:\.\d+)*\.?\s+(?=\S)")
 GLUED_SENTENCES = re.compile(r"[a-z]{2,}\.(?:The|A|An|This|These|It|In|To|For|When|If|You)\s")
 SENTENCE_END = re.compile(r"[.!?](?:\s|$)")
 LINK_TEXT = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
@@ -303,9 +307,18 @@ def inspect_page(path, parsed, folders, add, common=frozenset()):
             add("slug_title", path, {"title": headings[0][1][:120]})
     if levels.count(1) > 1:
         add("multiple_titles", path, {"titles": [t[:60] for (_, t), level in zip(headings, levels) if level == 1][:4]})
-    footer = [line for _, line in body if NAVIGATION_ONLY.match(line) and SEQUENCE.search(line)]
-    if footer:
-        add("navigation_footer", path, {"tokens": sum(len(line) for line in footer) // 4})
+    # One link that finishes the sentence of the line above belongs to that paragraph.
+    before = {number + 1: line for number, line in body}
+    footer = [line for number, line in body if NAVIGATION_ONLY.match(line) and SEQUENCE.search(line)
+              and not (line.count("](") == 1 and re.search(r"[a-z,]$", before.get(number, ""))
+                       and not re.match(r"[A-Z][\w ]*:", before[number]))]
+    # A sequence link that leaves the skill can be a citation in a sentence, so it only asks for review.
+    inside = [line for line in footer if any(not found.group(1) for found in SEQUENCE.finditer(line))]
+    outside = [line for line in footer if line not in inside]
+    if inside:
+        add("navigation_footer", path, {"tokens": sum(len(line) for line in inside) // 4})
+    if outside:
+        add("navigation_footer", path, {"tokens": sum(len(line) for line in outside) // 4, "external": True}, "review")
     last = body[-1][1] if body else ""
     attribution = re.match(r"^Sources?:\s*\[", last, re.I)
     links = tuple(LINK_TEXT.findall(last)) if NAVIGATION_ONLY.match(last) and not footer and not attribution else ()
@@ -344,11 +357,18 @@ def inspect_page(path, parsed, folders, add, common=frozenset()):
     if empty and (text or code):
         add("empty_section", path, {"lines": empty[:5]})
     grammar = grammar_lines(prose)
-    damage = sum(len(MOJIBAKE.findall(line)) + (0 if number in grammar else
+    everything = [line for _, line in prose] + [line for block in blocks for line in block["lines"]]
+    shown = NAMED_REPLACEMENT.search("\n".join(everything))
+
+    def garbled(line):
+        return len([found for found in MOJIBAKE.findall(line) if not (shown and found == "\ufffd")])
+    damage = sum(garbled(line) + (0 if number in grammar else
                  len(LOST_CHARACTER.findall(re.sub(r"\([^)\s]*\)", " ", without_literals(line)))))
-                 for number, line in prose) + sum(len(MOJIBAKE.findall(line)) for block in blocks for line in block["lines"])
+                 for number, line in prose) + sum(garbled(line) for block in blocks for line in block["lines"])
     if damage:
         add("encoding_damage", path, {"count": damage})
+    elif shown and any("\ufffd" in line for line in everything):
+        add("encoding_damage", path, {"count": sum(line.count("\ufffd") for line in everything), "named": True}, "review")
     inspect_tables(prose, path, add)
     broken = [n for n, line in prose if BROKEN.search(without_literals(line))]
     if broken:
@@ -369,6 +389,10 @@ def inspect_page(path, parsed, folders, add, common=frozenset()):
     dashes = sum(line.count("\u2014") for _, line in prose)
     if dashes:
         add("em_dash", path, {"count": dashes})
+    signs = [block["content_line"] + offset for block in blocks for offset, line in enumerate(block["lines"])
+             if TOOLTIP_SIGN.search(line)]
+    if signs:
+        add("site_chrome", path, {"lines": signs[:5], "text": "\u24d8", "place": "code"}, "likely")
     for block in blocks:
         if not any(line.strip() for line in block["lines"]):
             add("empty_code_block", path, {"line": block["line"]})
@@ -400,5 +424,6 @@ def paragraphs(body):
         last = number
     if run:
         runs.append(run)
-    keys = [" ".join(WORD.findall(" ".join(r).lower())) for r in runs]
+    # A reader reads the words of a link, not its address.
+    keys = [" ".join(WORD.findall(LINK_TEXT.sub(r"\1", " ".join(r)).lower())) for r in runs]
     return [key for key in keys if key.count(" ") >= 24]
