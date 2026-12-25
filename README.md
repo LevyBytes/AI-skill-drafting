@@ -8,7 +8,7 @@ Gives Claude Code, Codex and other coding agents a workflow and Python tooling f
 
 ### Quick install
 
-This needs [Node.js](https://nodejs.org/en/download) 22.20 or newer and uses the open source [skills CLI](https://github.com/vercel-labs/skills):
+This needs [Node.js](https://nodejs.org/en/download) 22.20 or newer and [Git](https://git-scm.com/downloads), and uses the open source [skills CLI](https://github.com/vercel-labs/skills):
 
 ```sh
 npx skills add LevyBytes/AI-skill-drafting
