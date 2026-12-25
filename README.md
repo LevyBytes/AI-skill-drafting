@@ -14,7 +14,7 @@ This needs [Node.js](https://nodejs.org/en/download) 22.20 or newer and uses the
 npx skills add LevyBytes/AI-skill-drafting
 ```
 
-It asks which of your agents should get the skill, and whether to install it for the current project or your whole account. The CLI sends anonymous install counts to [skills.sh](https://www.skills.sh/). Setting `DISABLE_TELEMETRY=1` turns that off, along with the CLI's security audit check.
+It asks which of your agents should get the skill, and whether to install it for the current project or your whole account. The CLI sends anonymous usage data to [skills.sh](https://www.skills.sh/), such as the repository, the skill and the agents you chose, and asks it for the skill's security audit results. Setting `DISABLE_TELEMETRY=1` turns off both.
 
 ### One copy for every agent
 
@@ -202,11 +202,13 @@ This is a standard [Agent Skills](https://agentskills.io/) folder. The shared co
 | --- | --- | --- |
 | [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills` | `claude-code` |
 | [Codex](https://developers.openai.com/codex/skills) | `~/.agents/skills` | `codex` |
-| [Google Antigravity](https://antigravity.google/docs/skills) | `~/.agents/skills` | `antigravity` |
+| [Google Antigravity](https://antigravity.google/docs/skills) app and CLI | `~/.agents/skills` | `antigravity-cli` |
 | [GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) | `~/.agents/skills` | `github-copilot` |
 | [Cursor](https://cursor.com/docs/skills) | `~/.agents/skills` | `cursor` |
 | [Pi](https://pi.dev/docs/latest/skills) | `~/.agents/skills` | `pi` |
 | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/packages/skill/skill-filesystem/README.md) | `~/.agents/skills` | none of its own; installing for `codex` fills the folder it reads |
+
+The standalone Antigravity IDE is not in the table, because the shared copy does not reach it: it loads skills for your whole account from `~/.gemini/config/skills`. To install it there, add `--agent antigravity --global` to the quick install command.
 
 The skill is used with Claude Code and Codex. For the other agents, the folder comes from each agent's own documentation, and the skill has not been tried in them yet.
 

@@ -1,5 +1,6 @@
 import json
 import unittest
+from unittest.mock import patch
 from support import decisions, prepared, spec, workspace
 from drafting.preparation import load, prepare
 from drafting.render import render
@@ -64,6 +65,27 @@ class Transactions(unittest.TestCase):
         deploy(root / "work", root / "live", report["digest"], "Fixture approval")
         with self.assertRaises(RuntimeError):
             rollback(root / "work", "Fixture rollback", stop_after=2)
+        rollback(root / "work", "Fixture rollback")
+        self.assertEqual(tree(root / "live"), {})
+
+    def test_changed_checks_refuse_a_start_but_not_a_resume(self):
+        refusal = {"passed": False, "errors": [{"path": "SKILL.md", "code": "changed_check"}]}
+        root = prepared()
+        report = apply(root / "work")
+        with patch("drafting.transactions.verify_files", return_value=refusal):
+            with self.assertRaisesRegex(ValueError, "changed_check"):
+                deploy(root / "work", root / "live", report["digest"], "Fixture approval")
+        self.assertEqual(tree(root / "live"), {})
+        self.assertFalse((root / "work/deployment.json").exists())
+        with self.assertRaises(RuntimeError):
+            deploy(root / "work", root / "live", report["digest"], "Fixture approval", stop_after=2)
+        with self.assertRaisesRegex(ValueError, "must finish before rollback"):
+            rollback(root / "work", "Fixture rollback")
+        with patch("drafting.transactions.verify_files", return_value=refusal):
+            with self.assertRaisesRegex(ValueError, "Approval"):
+                deploy(root / "work", root / "live", "bad", "Fixture approval")
+            deploy(root / "work", root / "live", report["digest"], "Fixture approval")
+        self.assertEqual(tree(root / "live"), tree(root / "proposal"))
         rollback(root / "work", "Fixture rollback")
         self.assertEqual(tree(root / "live"), {})
 

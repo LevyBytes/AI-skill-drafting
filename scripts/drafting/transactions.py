@@ -132,8 +132,7 @@ def deploy(work, destination, approved_digest, authorization, stop_after=None):
         before, after = states(work, manifest, current)
         require(tree_digest(before) == manifest["before_digest"], "Live input drift")
         require(tree_digest(after) == manifest["after_digest"], "Candidate drift")
-        report = verify_files(after, manifest["name"], manifest["roots"], manifest["dispositions"])
-        require(report["passed"] and approved_digest == tree_digest(after), "Approval does not match verified bytes")
+        require(approved_digest == manifest["after_digest"], "Approval does not match verified bytes")
         require(bool(authorization.strip()), "Caller authorization statement required")
         record_path = work / "deployment.json"
         if record_path.exists():
@@ -145,6 +144,9 @@ def deploy(work, destination, approved_digest, authorization, stop_after=None):
                 require(pending(manifest, current, after), "Completed deployment drift")
             require(git_state(destination) == record["git"], "Git metadata changed during transaction")
         else:
+            # Only a start is verified. A resume writes the same approved bytes, so checks that changed since cannot strand it.
+            report = verify_files(after, manifest["name"], manifest["roots"], manifest["dispositions"])
+            require(report["passed"], "Approved proposal violates current verification: " + str(report["errors"][:12]))
             require(pending(manifest, current, before), "Live input drift")
             # The work folder's input/ holds the replaced and removed files: it is the rollback snapshot.
             record = {"state": "running", "destination": str(destination), "approved_digest": approved_digest, "authorization": authorization, "git": git_state(destination)}

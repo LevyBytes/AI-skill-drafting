@@ -57,6 +57,20 @@ class Verification(unittest.TestCase):
                 self.assertEqual("reference_line_limit" in {e["code"] for e in report["errors"]}, not exempt)
                 self.assertEqual(report["line_limit_exempt"], [new] if exempt else [])
 
+    def test_product_named_research_keeps_the_line_limit(self):
+        long_page = ("# Setup\n" + "A line.\n" * 140).encode()
+        cases = {"references/research/setup.md": False, "references/Research/setup.md": False, "references/research/library/setup.md": False,
+                 "references/vendor/research/setup.md": False, "references/research/research/setup.md": True,
+                 "references/research/research-setup.md": True, "references/service/research/setup.md": True}
+        collection = self.files["SKILL.md"].replace(b"metadata:\n", b"metadata:\n  skill-type: collection\n")
+        self.assertNotEqual(collection, self.files["SKILL.md"])
+        for path, exempt in cases.items():
+            with self.subTest(path=path):
+                files = {**self.files, "SKILL.md": collection, path: long_page, "references/vendor/research/SKILL.md": b"# Product\n"}
+                report = verify_files(files, "example-skill")
+                self.assertEqual("reference_line_limit" in {e["code"] for e in report["errors"]}, not exempt)
+                self.assertEqual(report["line_limit_exempt"], [path] if exempt else [])
+
     def test_structure_mutations(self):
         mutations = {
             "unsupported_frontmatter": ("description:", "covers: bad\ndescription:"),

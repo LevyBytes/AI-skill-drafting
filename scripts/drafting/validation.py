@@ -42,10 +42,25 @@ def resolve(source, url, files):
     return path, unquote(parsed.fragment)
 
 
-def research_page(path):
-    """Whether a reference page is research, which is opened only when needed and has no line limit."""
-    parts = PurePosixPath(path.casefold()).parts
-    return "research" in parts[:-1] or parts[-1].startswith("research-")
+def product_folders(files):
+    """A collection's product folders: each references/<product>, and each folder with its own SKILL.md."""
+    found = set()
+    for path in map(PurePosixPath, files):
+        folders = path.parts[:-1]
+        if len(folders) > 1 and folders[0] == "references":
+            found.add("/".join(folders[:2]).casefold())
+            if path.name == "SKILL.md":
+                found.add("/".join(folders).casefold())
+    return found
+
+
+def research_page(path, products=()):
+    """Whether a reference page is research, which is opened only when needed and has no line limit.
+
+    A research folder makes its pages research, unless the folder is one of products, where the word names a product."""
+    page = PurePosixPath(path.casefold())
+    return page.name.startswith("research-") or any(
+        folder.name == "research" and str(folder) not in products for folder in page.parents)
 
 
 def verify_files(files, name, roots=(".",), dispositions=()):
@@ -66,6 +81,7 @@ def verify_files(files, name, roots=(".",), dispositions=()):
                     issue(folder, "missing_root_folder")
         if prefix + "SKILL.md" not in files:
             issue(prefix, "missing_entrypoint")
+    products = product_folders(files) if kind["collection"] else ()
     folded = {}
     file_names = {p.casefold() for p in files}
     directory_spellings = {}
@@ -105,7 +121,7 @@ def verify_files(files, name, roots=(".",), dispositions=()):
             references += 1
             count = len(text.splitlines())
             maximum = max(maximum, count)
-            if count > 100 and research_page(path):
+            if count > 100 and research_page(path, products):
                 exempt.append(path)
             elif count > 100:
                 issue(path, "reference_line_limit", str(count))
