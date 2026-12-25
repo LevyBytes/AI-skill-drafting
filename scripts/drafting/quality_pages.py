@@ -238,6 +238,14 @@ def small_table_rows(prose):
     return sum(len(group) - 2 for group in groups)
 
 
+def continued_lines(body):
+    """Numbers of the prose lines that render in the same paragraph as the line directly above them."""
+    lines = dict(body)
+    text = "\n".join(lines.get(number, "") for number in range(1, max(lines, default=0) + 1))
+    return {number for token in PARSER.parse(text) if token.type == "inline" and token.map
+            for number in range(token.map[0] + 2, token.map[1] + 1)}
+
+
 def inspect_page(path, parsed, folders, add, common=frozenset()):
     """Report one content page's junk; return its dead-end reason and the facts folder checks need.
     Lines in common repeat across many pages, so they never make a page substantial."""
@@ -313,13 +321,15 @@ def inspect_page(path, parsed, folders, add, common=frozenset()):
     # One link that finishes the sentence of the line above belongs to that paragraph.
     before = {number + 1: line for number, line in body}
     sequence = [(number, line) for number, line in body if NAVIGATION_ONLY.match(line) and SEQUENCE.search(line)]
-    finishing = {number for number, line in sequence if line.count("](") == 1
+    continued = continued_lines(body) if sequence else set()
+    finishing = {number for number, line in sequence if number in continued and line.count("](") == 1
                  and re.search(r"[a-z,]$", before.get(number, "")) and not NO_SENTENCE.match(before[number])
                  and not LABEL.match(re.sub(r"[*_`]", "", before[number]))}
     footer = [line for number, line in sequence if number not in finishing]
     # A sequence link that leaves the skill can be a citation in a sentence, so it only asks for review.
-    inside = [line for line in footer if any(not found.group(1) for found in SEQUENCE.finditer(line))]
-    outside = [line for line in footer if line not in inside]
+    inside, outside = [], []
+    for line in footer:
+        (inside if any(not found.group(1) for found in SEQUENCE.finditer(line)) else outside).append(line)
     if inside:
         add("navigation_footer", path, {"tokens": sum(len(line) for line in inside) // 4})
     if outside:

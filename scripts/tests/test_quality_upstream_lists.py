@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import time
 import unittest
 import uuid
 from drafting.quality import audit
@@ -108,12 +109,21 @@ class UpstreamLists(unittest.TestCase):
 
     def test_a_link_below_a_line_that_is_no_open_sentence_stays_a_footer(self):
         for above in ("- Configure logging", "2. Configure logging", "> Configure logging", "[guide]: https://example.org/guide",
+                      "[guide]:\nhttps://example.org/guide", "[guide]: <a.md>\n[more]:\nguide", "<div>\nthe probe answers",
                       "context: service reference", "**Context:** Service reference", "_see also_: service reference",
                       "Configure logging\n"):
             found = findings(f"# Verify\n\nThe probe answers.\n\n{above}\n[Next: Deploy](deploy.md)\n")
             self.assertIn("navigation_footer", found, above)
+        after = "# Verify\n\n[guide]:\nhttps://example.org/guide\nIf the probe answers, you can move to the\n[next section](other.md).\n"
+        self.assertNotIn("navigation_footer", findings(after))
         bold = "# Verify\n\n**If the probe answers**, you can move to the\n[next section](other.md).\n"
         self.assertNotIn("navigation_footer", findings(bold))
+
+    def test_a_page_full_of_sequence_links_is_read_once(self):
+        lines = "you can move to the\n[next section](other.md)\n" * 3000 + "\n[Next](a.md)\n" * 3000 + "\n[Next](//example.org/a)\n" * 3000
+        start = time.perf_counter()
+        self.assertEqual(graded("# Verify\n\n" + lines)["navigation_footer"], {None, "review"})
+        self.assertLess(time.perf_counter() - start, 10)
 
     def test_a_wrapped_sentence_on_many_pages_is_no_repeated_footer(self):
         root = Path(os.environ["SKILL_DRAFTING_TEST_ROOT"]) / uuid.uuid4().hex

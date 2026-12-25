@@ -9,8 +9,7 @@ NAME = r"[A-Z][a-z0-9]+[A-Z][A-Za-z0-9]*|\w+(?:::\w+)+"
 # Cheap test on the page text before it is parsed.
 CANDIDATE = re.compile(r"\[(?:`|(?:" + NAME + r")\])")
 OPEN = re.compile(r"\[(?:\x00(\d+)\x00|(" + NAME + r"))\]")
-# An escaped bracket is text the writer meant; this private character stands for it while the page is parsed.
-ESCAPED = re.compile(r"(?<!\\)((?:\\\\)*)\\\[")
+# An escaped bracket is text the writer meant; this private character stands for it in the parsed text.
 MARK = "\ue000"
 # Beside these a bracket is a usage line, an optional argument, an array or an attribute.
 USAGE = set("()[],=" + MARK)
@@ -31,10 +30,20 @@ def positioned(rule):
     return run
 
 
+def escaped(state, silent):
+    """The parser rule for a backslash, which also marks a bracket it escapes."""
+    count = len(state.tokens)
+    done = rules_inline.escape(state, silent)
+    if done and len(state.tokens) > count and state.tokens[-1].content in ("[", "]"):
+        state.tokens[-1].content = MARK
+    return done
+
+
 READER = MarkdownIt("commonmark", {"html": True}).enable("table")
 for title, original in (("backticks", rules_inline.backtick), ("link", rules_inline.link),
                         ("image", rules_inline.image), ("html_inline", rules_inline.html_inline)):
     READER.inline.ruler.at(title, positioned(original))
+READER.inline.ruler.at("escape", escaped)
 
 
 def enclosed(children):
@@ -57,7 +66,7 @@ def scan(text):
     external links whose whole label is one code span, as (line, name, address). The parser has already turned a
     bracket with a target or a definition into a link."""
     lost, links = [], []
-    tokens = READER.parse(ESCAPED.sub(lambda m: m[1] + MARK, text))
+    tokens = READER.parse(text)
     for index, token in enumerate(tokens):
         if token.type != "inline" or token.map is None:
             continue
@@ -72,7 +81,7 @@ def scan(text):
                 linked += 1
                 address = child.attrGet("href") or ""
                 if [c.type for c in children[at + 1:at + 3]] == ["code_inline", "link_close"] and EXTERNAL.match(address):
-                    links.append((number, children[at + 1].content.replace(MARK, "\\[").strip(), address))
+                    links.append((number, children[at + 1].content.strip(), address))
             elif child.type == "link_close":
                 linked -= 1
                 piece = "\x01"
@@ -80,7 +89,7 @@ def scan(text):
                 piece = "\n"
             elif not linked and not inside[at]:
                 if child.type == "code_inline":
-                    spans.append(child.content.replace(MARK, "\\["))
+                    spans.append(child.content)
                     piece = f"\x00{len(spans) - 1}\x00"
                 else:
                     piece = child.content if child.type == "text" else "\x01"

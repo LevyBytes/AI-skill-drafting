@@ -47,6 +47,11 @@ class LostLinks(unittest.TestCase):
         self.assertEqual(unresolved("Write \\[JobRunner] as text, then start the [JobRunner].\n"), [(1, "JobRunner")])
         self.assertEqual(unresolved("Write \\[JobRunner\\] or `\\[JobRunner]` as text.\n"), [])
 
+    def test_escapes_are_read_by_the_parser(self):
+        self.assertEqual(unresolved("Write [JobRunner\\] or \\[`Worker`\\] as text.\n"), [])
+        self.assertEqual(unresolved("A backslash \\\\[JobRunner] is no escape.\n"), [(1, "JobRunner")])
+        self.assertEqual(unresolved("Returns [`a\\[b`] as shown.\n"), [(1, "`a\\[b`")])
+
     def test_lines_stay_exact_after_wrapped_code_and_tags(self):
         self.assertEqual(unresolved("# Queue\n\nWrite `first\nsecond` before a [JobRunner].\n"), [(4, "JobRunner")])
         self.assertEqual(unresolved("Run `a b` and ``c\nd`` with <b\nid=\"x\">a</b> [JobRunner].\n"), [(3, "JobRunner")])
@@ -113,6 +118,12 @@ class CatchAllAddresses(unittest.TestCase):
         text = "".join(f"## [`{name}`]({ADDRESS})\n\nRuns the call.\n\n" for name in NAMES) + "## The [JobRunner]\n\nRuns jobs.\n"
         lost, links = scan(text)
         self.assertEqual((lost, [(line, name) for line, name, _ in links]), ([], [(4 * n + 1, name) for n, name in enumerate(NAMES)]))
+
+    def test_an_escaped_bracket_in_an_address_is_the_same_address(self):
+        links = ", ".join(f"[`{name}`](https://example.org/{'' if n % 2 else chr(92)}[api])" for n, name in enumerate(NAMES))
+        text = f"# Calls\n\nUse {links}, each of which returns at once and reports its result to the handler.\n"
+        found = named(check({"references/calls.md": text}), "catch_all_external_url")
+        self.assertEqual([(f["detail"]["target"], f["detail"]["names"]) for f in found], [("https://example.org/%5Bapi%5D", 5)])
 
     def test_links_shown_in_code_spans_do_not_count(self):
         shown = "# Links\n\nWrite " + ", ".join(f"``[`{name}`]({ADDRESS})``" for name in NAMES) + " in the page.\n"
