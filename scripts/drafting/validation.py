@@ -42,6 +42,12 @@ def resolve(source, url, files):
     return path, unquote(parsed.fragment)
 
 
+def research_page(path):
+    """Whether a reference page is research, which is opened only when needed and has no line limit."""
+    parts = PurePosixPath(path.casefold()).parts
+    return "research" in parts[:-1] or parts[-1].startswith("research-")
+
+
 def verify_files(files, name, roots=(".",), dispositions=()):
     kind = classify(files)
     bounds = check_paths(files, collection=kind["collection"])
@@ -63,7 +69,7 @@ def verify_files(files, name, roots=(".",), dispositions=()):
     folded = {}
     file_names = {p.casefold() for p in files}
     directory_spellings = {}
-    maximum, references = 0, 0
+    maximum, references, exempt = 0, 0, []
     for path, data in files.items():
         relative(path)
         parts = PurePosixPath(path).parts
@@ -99,7 +105,9 @@ def verify_files(files, name, roots=(".",), dispositions=()):
             references += 1
             count = len(text.splitlines())
             maximum = max(maximum, count)
-            if count > 100:
+            if count > 100 and research_page(path):
+                exempt.append(path)
+            elif count > 100:
                 issue(path, "reference_line_limit", str(count))
         if path.endswith(".md") and (is_reference or PurePosixPath(path).name.casefold() == "readme.md" or path in {p + "SKILL.md" for p in root_prefixes}):
             body = text
@@ -177,7 +185,7 @@ def verify_files(files, name, roots=(".",), dispositions=()):
     return {"passed": not errors, "errors": errors, "warnings": bounds["warnings"], "path_limits": bounds["limits"],
             "skill_type": "collection" if kind["collection"] else "single", "nested_skills": kind["nested_skills"],
             "contextual_dispositions": accepted, "files": len(files), "reference_files": references,
-            "line_limit": 100, "longest_reference": maximum, "digest": tree_digest(files),
+            "line_limit": 100, "line_limit_exempt": sorted(exempt), "longest_reference": maximum, "digest": tree_digest(files),
             "not_proven": ["semantic organization", "source fidelity without mappings", "runtime behavior", "activation quality"]}
 
 

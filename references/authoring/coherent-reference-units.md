@@ -4,8 +4,10 @@ Open when splitting or merging reference documents under the 100-line profile.
 
 Count physical lines, including blanks, headings, fences, tables, metadata and navigation.
 The limit is 100, because an agent can stop reading a long file partway and a short
-one is read whole. Report the longest measured file separately; 97 is a measurement,
-not a new limit. Do not flatten code or pack unrelated material onto long lines.
+one is read whole. Research pages are exempt: a page in a `research` folder, or one whose
+file name starts with `research-`, is opened only when needed and can stay whole.
+Report the longest measured file separately; 97 is a measurement, not a new limit.
+Do not flatten code or pack unrelated material onto long lines.
 
 Use parser source coordinates to locate complete units, then read them in context.
 Keep imports, preambles, setup, callbacks, signatures, parameter descriptions, return

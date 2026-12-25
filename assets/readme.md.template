@@ -1,12 +1,24 @@
 # {{skill_title}} Agent Skill
 
-![{{banner_alt}}](.github/readme-banner.png)
+![{{banner_alt}}](.github/readme-banner.svg)
 
 {{concrete_summary_naming_what_the_agent_gets_and_what_it_checks}}
 
 {{draft_status_line_when_the_skill_has_no_scripts_or_no_assets}}
 
 ## Install
+
+### Quick install
+
+This needs [Node.js](https://nodejs.org/en/download) 22.20 or newer and uses the open source [skills CLI](https://github.com/vercel-labs/skills):
+
+```sh
+npx skills add LevyBytes/{{repository_name}}
+```
+
+It asks which of your agents should get the skill, and whether to install it for the current project or your whole account. The CLI sends anonymous install counts to [skills.sh](https://www.skills.sh/). Setting `DISABLE_TELEMETRY=1` turns that off, along with the CLI's security audit check.
+
+### One copy for every agent
 
 These commands make a skills folder, copy this skill into it, and link it into the folders Claude Code and Codex load skills from. Linking saves storage space: every agent and project uses the one copy in the skills folder instead of keeping a duplicate of its own, and an update to that copy reaches all of them. The example keeps the skills folder at `D:\dev\SKILLS` on Windows and `~/dev/SKILLS` on Linux, and names it with an environment variable, `DEVSKILLS`; any folder works. Copying the repository needs [Git](https://git-scm.com/downloads).
 
@@ -195,6 +207,23 @@ ln -s "$DEVSKILLS/{{skill_name}}" ~/.agents/skills/{{skill_name}}
 ```
 
 </details>
+
+## Supported agents
+
+This is a standard [Agent Skills](https://agentskills.io/) folder. The shared copy above is linked into both folders in this table, so every agent listed can find it.
+
+| Agent | Loads the skill from | Name for `npx skills add --agent` |
+| --- | --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills` | `claude-code` |
+| [Codex](https://developers.openai.com/codex/skills) | `~/.agents/skills` | `codex` |
+| [Google Antigravity](https://antigravity.google/docs/skills) | `~/.agents/skills` | `antigravity` |
+| [GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) | `~/.agents/skills` | `github-copilot` |
+| [Cursor](https://cursor.com/docs/skills) | `~/.agents/skills` | `cursor` |
+| [Pi](https://pi.dev/docs/latest/skills) | `~/.agents/skills` | `pi` |
+| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/packages/skill/skill-filesystem/README.md) | `~/.agents/skills` | none of its own; installing for `codex` fills the folder it reads |
+
+The skill is used with Claude Code and Codex. For the other agents, the folder comes from each agent's own documentation, and the skill has not been tried in them yet.
+
 ## Use
 
 Ask your agent about {{subject}} as usual; it loads the skill when a task matches. You can also call it by name with `/{{skill_name}}` in Claude Code or `${{skill_name}}` in Codex.
