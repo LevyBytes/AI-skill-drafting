@@ -45,6 +45,32 @@ class Verification(unittest.TestCase):
                 self.files["references/service-setup.md"] = ("# Setup\n" + "A line.\n" * (count - 1)).encode()
                 self.assertEqual("reference_line_limit" in self.codes(), count > 100)
 
+    def test_research_pages_have_no_line_limit(self):
+        old, long_page = "references/service-setup.md", ("# Setup\n" + "A line.\n" * 140).encode()
+        cases = {"references/research-store.md": True, "references/research/service-setup.md": True, "references/Research-store.md": True,
+                 "references/researcher-setup.md": False, "references/market-research.md": False, "references/service-setup.md": False}
+        for new, exempt in cases.items():
+            with self.subTest(path=new):
+                files = {path: data.replace(old.encode(), new.encode()) for path, data in self.files.items() if path != old}
+                files[new] = long_page
+                report = verify_files(files, "example-skill")
+                self.assertEqual("reference_line_limit" in {e["code"] for e in report["errors"]}, not exempt)
+                self.assertEqual(report["line_limit_exempt"], [new] if exempt else [])
+
+    def test_product_named_research_keeps_the_line_limit(self):
+        long_page = ("# Setup\n" + "A line.\n" * 140).encode()
+        cases = {"references/research/setup.md": False, "references/Research/setup.md": False, "references/research/library/setup.md": False,
+                 "references/vendor/research/setup.md": False, "references/research/research/setup.md": True,
+                 "references/research/research-setup.md": True, "references/service/research/setup.md": True}
+        collection = self.files["SKILL.md"].replace(b"metadata:\n", b"metadata:\n  skill-type: collection\n")
+        self.assertNotEqual(collection, self.files["SKILL.md"])
+        for path, exempt in cases.items():
+            with self.subTest(path=path):
+                files = {**self.files, "SKILL.md": collection, path: long_page, "references/vendor/research/SKILL.md": b"# Product\n"}
+                report = verify_files(files, "example-skill")
+                self.assertEqual("reference_line_limit" in {e["code"] for e in report["errors"]}, not exempt)
+                self.assertEqual(report["line_limit_exempt"], [path] if exempt else [])
+
     def test_structure_mutations(self):
         mutations = {
             "unsupported_frontmatter": ("description:", "covers: bad\ndescription:"),
@@ -308,7 +334,7 @@ class Verification(unittest.TestCase):
 
     def test_repository_files_folder(self):
         self.files[".github/CONTRIBUTING.md"] = b"# Contributing\n\nOpen an issue first.\n"
-        self.files[".github/readme-banner.png"] = b"\x89PNG\r\n\x1a\n"
+        self.files[".github/readme-banner.svg"] = b'<svg xmlns="http://www.w3.org/2000/svg"/>\n'
         self.assertNotIn("unrecognized_root_folder", self.codes())
         self.files["github/CONTRIBUTING.md"] = b"# Contributing\n\nOpen an issue first.\n"
         self.assertIn("unrecognized_root_folder", self.codes())
