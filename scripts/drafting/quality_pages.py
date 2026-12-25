@@ -43,6 +43,7 @@ NAVIGATION_ONLY = re.compile(r"^(?:<[^>]+>\s*)+$|^(?:\w+:\s*)?\[[^\]]*\]\([^)]+\
 SEQUENCE = re.compile(r"\[(?:previous|next|continue|back)\b[^\]]*\]\(<?((?:https?:)?//)?", re.I)
 # Lines that end their own block or label, so a link below them does not finish their sentence.
 NO_SENTENCE = re.compile(r"[-*+]\s|[|>]|\d+[.)]\s|\[[^\]]+\]:|[A-Z][\w ]*:")
+LABEL = re.compile(r"(?:\w+ ){0,3}\w+:\s")
 # The sign a documentation website puts beside a code example to open a tooltip.
 TOOLTIP_SIGN = re.compile(r"(?:^|\s)\u24d8\s*$")
 DOUBLED = re.compile(r"(.+?):\s*(.+)")
@@ -313,7 +314,8 @@ def inspect_page(path, parsed, folders, add, common=frozenset()):
     before = {number + 1: line for number, line in body}
     sequence = [(number, line) for number, line in body if NAVIGATION_ONLY.match(line) and SEQUENCE.search(line)]
     finishing = {number for number, line in sequence if line.count("](") == 1
-                 and re.search(r"[a-z,]$", before.get(number, "")) and not NO_SENTENCE.match(before[number])}
+                 and re.search(r"[a-z,]$", before.get(number, "")) and not NO_SENTENCE.match(before[number])
+                 and not LABEL.match(re.sub(r"[*_`]", "", before[number]))}
     footer = [line for number, line in sequence if number not in finishing]
     # A sequence link that leaves the skill can be a citation in a sentence, so it only asks for review.
     inside = [line for line in footer if any(not found.group(1) for found in SEQUENCE.finditer(line))]
@@ -419,12 +421,11 @@ def inspect_page(path, parsed, folders, add, common=frozenset()):
 
 
 def visible(text):
-    """The text a reader sees: a link's label without its address, and a link shown in a code span whole."""
-    kept, end = [], 0
-    for link in LINK_TEXT.finditer(without_literals(text)):
-        kept += [text[end:link.start()], text[link.start(1):link.end(1)]]
-        end = link.end()
-    return "".join(kept) + text[end:]
+    """The text a reader sees: a link's label without its address. A link shown as code or escaped keeps its address."""
+    if "](" not in text:
+        return text
+    return "".join(" " if child.type in {"softbreak", "hardbreak"} else child.content
+                   for token in PARSER.parseInline(text) for child in token.children or [])
 
 
 def paragraphs(body):

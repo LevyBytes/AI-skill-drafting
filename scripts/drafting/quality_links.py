@@ -1,7 +1,9 @@
 """Find links that extraction lost or pointed at a general page; neither needs the source to see."""
 import re
+from bisect import bisect_left, bisect_right
 from collections import defaultdict
-from .markdown import PARSER
+from itertools import accumulate
+from markdown_it import MarkdownIt, rules_inline
 
 NAME = r"[A-Z][a-z0-9]+[A-Z][A-Za-z0-9]*|\w+(?:::\w+)+"
 # Cheap test on the page text before it is parsed.
@@ -13,81 +15,92 @@ MARK = "\ue000"
 # Beside these a bracket is a usage line, an optional argument, an array or an attribute.
 USAGE = set("()[],=" + MARK)
 # Text inside these HTML elements is a link or code already.
-HTML_OPEN = re.compile(r"<(?:(a)\s[^>]*\bhref\b|(code|kbd|pre|samp)\b)", re.I)
+HTML_TAG = re.compile(r"<(/?)(a|code|kbd|pre|samp)\b", re.I)
 EXTERNAL = re.compile(r"(?:https?:)?//[^#]+$", re.I)
 CATCH_ALL = 5
 
 
-def skipped(children):
-    """Indexes of the inline tokens inside an HTML link or code element that is closed again."""
-    inside, end = set(), -1
+def positioned(rule):
+    """The parser rule, which also records where in the paragraph's source the token it adds ends."""
+    def run(state, silent):
+        count = len(state.tokens)
+        done = rule(state, silent)
+        if done and len(state.tokens) > count:
+            state.tokens[-1].meta["end"] = state.pos
+        return done
+    return run
+
+
+READER = MarkdownIt("commonmark", {"html": True}).enable("table")
+for title, original in (("backticks", rules_inline.backtick), ("link", rules_inline.link),
+                        ("image", rules_inline.image), ("html_inline", rules_inline.html_inline)):
+    READER.inline.ruler.at(title, positioned(original))
+
+
+def enclosed(children):
+    """For each inline token, how many closed HTML link or code elements it is inside. An unclosed tag hides nothing."""
+    change, opened = [0] * (len(children) + 1), defaultdict(list)
     for index, child in enumerate(children):
-        opened = HTML_OPEN.match(child.content) if child.type == "html_inline" and index > end else None
-        if opened:
-            closing = f"</{opened[1] or opened[2]}".casefold()
-            end = next((i for i in range(index + 1, len(children)) if children[i].type == "html_inline"
-                        and children[i].content.casefold().startswith(closing)), -1)
-            inside.update(range(index + 1, end))
-    return inside
-
-
-def span_lines(child, raw, position):
-    """Line breaks inside a code span, which the parser turns into spaces, and where the span ends in raw."""
-    if "\n" not in raw or " " not in child.content:
-        found = raw.find(child.markup + child.content + child.markup, position)
-        return 0, position if found < 0 else found + 2 * len(child.markup) + len(child.content)
-    body = r"\s".join(re.escape(part) for part in child.content.split(" "))
-    found = re.compile(f"{child.markup}\\s?{body}\\s?{child.markup}").search(raw, position)
-    return (found.group().count("\n"), found.end()) if found else (0, position)
+        tag = HTML_TAG.match(child.content) if child.type == "html_inline" else None
+        if tag and not tag[1]:
+            opened[tag[2].casefold()].append((index, tag[2].casefold() != "a" or re.search(r"\shref\s*=", child.content, re.I)))
+        elif tag and opened[tag[2].casefold()]:
+            start, counts = opened[tag[2].casefold()].pop()
+            if counts:
+                change[start] += 1
+                change[index] -= 1
+    return list(accumulate(change))
 
 
 def scan(text):
-    """Bracketed code names that render as plain text, and external links whose whole label is one code span.
-    Both come as (line, name) and (line, name, address), without headings and code. The parser has already
-    turned a bracket with a target or a definition into a link."""
+    """Bracketed code names that render as plain text, as (line, name), without those in headings and code, and
+    external links whose whole label is one code span, as (line, name, address). The parser has already turned a
+    bracket with a target or a definition into a link."""
     lost, links = [], []
-    tokens = PARSER.parse(ESCAPED.sub(lambda m: m[1] + MARK, text))
+    tokens = READER.parse(ESCAPED.sub(lambda m: m[1] + MARK, text))
     for index, token in enumerate(tokens):
-        if token.type != "inline" or token.map is None or (index and tokens[index - 1].type == "heading_open"):
+        if token.type != "inline" or token.map is None:
             continue
-        children = token.children or []
-        inside, number, position, linked = skipped(children), token.map[0] + 1, 0, 0
-        flat, spans, rows = "", [], []
+        children, first = token.children or [], token.map[0] + 1
+        breaks = [at for at, letter in enumerate(token.content) if letter == "\n"]
+        inside, number, linked = enclosed(children), first, 0
+        # flat is the text a reader sees with each code span as a numbered mark; starts and lines say which line it is on.
+        flat, length, spans, starts, lines = [], 0, [], [0], [first]
         for at, child in enumerate(children):
-            if child.type in {"softbreak", "hardbreak"}:
-                rows.append((number, flat))
-                number, flat = number + 1, ""
-            elif child.type == "code_inline":
-                if not linked and at not in inside:
-                    spans.append(child.content.replace(MARK, "\\["))
-                    flat += f"\x00{len(spans) - 1}\x00"
-                breaks, position = span_lines(child, token.content, position)
-                if breaks:
-                    rows.append((number, flat))
-                    number, flat = number + breaks, "\x00"
-            elif child.type == "link_open":
+            piece = ""
+            if child.type == "link_open":
                 linked += 1
                 address = child.attrGet("href") or ""
-                if [c.type for c in children[at + 1:at + 3]] == ["code_inline", "link_close"] \
-                        and EXTERNAL.match(address):
+                if [c.type for c in children[at + 1:at + 3]] == ["code_inline", "link_close"] and EXTERNAL.match(address):
                     links.append((number, children[at + 1].content.replace(MARK, "\\[").strip(), address))
             elif child.type == "link_close":
                 linked -= 1
-                flat += "\x01"
-            elif child.type == "html_inline":
-                rows.append((number, flat))
-                number, flat = number + child.content.count("\n"), "\x01"
-            elif not linked and at not in inside:
-                flat += child.content if child.type == "text" else "\x01"
-        rows.append((number, flat))
-        for number, flat in rows:
-            for match in OPEN.finditer(flat):
-                before = flat[max(0, match.start() - 1):match.start()]
-                around = before + flat[match.end():match.end() + 1]
-                # Straight after a name or a code span the bracket is a subscript or a type argument.
-                subscript = before == "\x00" or before == "_" or before.isalnum()
-                if not set(around) & USAGE and not subscript:
-                    lost.append((number, match[2] or f"`{spans[int(match[1])]}`"))
+                piece = "\x01"
+            elif child.type in {"softbreak", "hardbreak"}:
+                piece = "\n"
+            elif not linked and not inside[at]:
+                if child.type == "code_inline":
+                    spans.append(child.content.replace(MARK, "\\["))
+                    piece = f"\x00{len(spans) - 1}\x00"
+                else:
+                    piece = child.content if child.type == "text" else "\x01"
+            flat.append(piece)
+            length += len(piece)
+            now = number + 1 if piece == "\n" else first + bisect_left(breaks, child.meta["end"]) if "end" in child.meta else number
+            if now != number:
+                number = now
+                starts.append(length)
+                lines.append(number)
+        if index and tokens[index - 1].type == "heading_open":
+            continue
+        flat = "".join(flat)
+        for match in OPEN.finditer(flat):
+            before = flat[max(0, match.start() - 1):match.start()]
+            around = before + flat[match.end():match.end() + 1]
+            # Straight after a name or a code span the bracket is a subscript or a type argument.
+            subscript = before == "\x00" or before == "_" or before.isalnum()
+            if not set(around) & USAGE and not subscript:
+                lost.append((lines[bisect_right(starts, match.start()) - 1], match[2] or f"`{spans[int(match[1])]}`"))
     return lost, links
 
 

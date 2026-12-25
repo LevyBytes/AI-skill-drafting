@@ -100,11 +100,15 @@ class UpstreamLists(unittest.TestCase):
                "missing, empty, or longer than the limit of the storage behind it, as {} shows.\n"
         shown = {paragraphs([(1, text.format(f"`[guide]({name}.md)`"))])[0] for name in ("one", "two")}
         self.assertEqual(len(shown), 2)
-        linked = {paragraphs([(1, text.format(f"[`guide`]({name}.md)"))])[0] for name in ("one", "two")}
-        self.assertEqual(len(linked), 1)
+        escaped = {paragraphs([(1, text.format(f"\\[guide]({name}.md)"))])[0] for name in ("one", "two")}
+        self.assertEqual(len(escaped), 2)
+        for link in ("[`guide`]({}.md)", "[guide](https://example.org/a_(b)/{})", "[guide]({}.md \"The (short) {}\")", "[a [guide]]({}.md)"):
+            linked = {paragraphs([(1, text.format(link.replace("{}", name)))])[0] for name in ("one", "two")}
+            self.assertEqual(len(linked), 1, link)
 
     def test_a_link_below_a_line_that_is_no_open_sentence_stays_a_footer(self):
         for above in ("- Configure logging", "2. Configure logging", "> Configure logging", "[guide]: https://example.org/guide",
+                      "context: service reference", "**Context:** Service reference", "_see also_: service reference",
                       "Configure logging\n"):
             found = findings(f"# Verify\n\nThe probe answers.\n\n{above}\n[Next: Deploy](deploy.md)\n")
             self.assertIn("navigation_footer", found, above)

@@ -52,6 +52,23 @@ class LostLinks(unittest.TestCase):
         self.assertEqual(unresolved("Run `a b` and ``c\nd`` with <b\nid=\"x\">a</b> [JobRunner].\n"), [(3, "JobRunner")])
         self.assertEqual(unresolved("A wrapped `list\nof`[JobRunner] is a type argument.\n"), [])
 
+    def test_every_construct_that_wraps_keeps_the_line(self):
+        for before in ("`a\nb`", "<b title=\"`a b`\">x</b> `a\nb`", "[guide](guide.md\n\"Guide\")", "[the\nguide](guide.md)",
+                       "![a view](view.png\n\"View\")", "<b\nid=\"x\">x</b>", "first  \nsecond", "`a b` and\n`a b`"):
+            self.assertEqual(unresolved(f"Use {before} with the [JobRunner].\n"), [(2, "JobRunner")], before)
+
+    def test_a_lost_link_whose_code_name_wraps_is_found(self):
+        self.assertEqual(unresolved("Returns a [`Result<Job,\nError>`] and starts the [JobRunner].\n"),
+                         [(1, "`Result<Job, Error>`"), (2, "JobRunner")])
+
+    def test_html_elements_are_matched_by_nesting(self):
+        self.assertEqual(unresolved("A <code>x <code>y</code> [JobRunner]</code> runs.\n"), [])
+        self.assertEqual(unresolved("A <a href=\"a.md\"><a id=\"b\"></a> [JobRunner]</a> runs.\n"), [])
+        self.assertEqual(unresolved("A <code>x</code> [JobRunner] <code>y</code> runs.\n"), [(1, "JobRunner")])
+        start = time.perf_counter()
+        self.assertEqual(unresolved("A " + "<code>" * 4000 + " [JobRunner].\n"), [(1, "JobRunner")])
+        self.assertLess(time.perf_counter() - start, 3)
+
     def test_brackets_inside_html_links_and_code_are_left_alone(self):
         self.assertEqual(unresolved("A <a href=\"worker.md\">[JobRunner]</a> and <code>[JobRunner]</code> run.\n"), [])
         self.assertEqual(unresolved("<a id=\"runner\"></a>A [JobRunner] runs <code>jobs.\n"), [(1, "JobRunner")])
@@ -91,6 +108,11 @@ class CatchAllAddresses(unittest.TestCase):
         address = "https://example.org/call_(library)/{}"
         text = "Use " + ", ".join(f"[`{name}`]({address.format(name)})" for name in NAMES) + ".\n"
         self.assertEqual({found for _, _, found in scan(text)[1]}, {address.format(name) for name in NAMES})
+
+    def test_links_in_headings_count_although_their_brackets_do_not(self):
+        text = "".join(f"## [`{name}`]({ADDRESS})\n\nRuns the call.\n\n" for name in NAMES) + "## The [JobRunner]\n\nRuns jobs.\n"
+        lost, links = scan(text)
+        self.assertEqual((lost, [(line, name) for line, name, _ in links]), ([], [(4 * n + 1, name) for n, name in enumerate(NAMES)]))
 
     def test_links_shown_in_code_spans_do_not_count(self):
         shown = "# Links\n\nWrite " + ", ".join(f"``[`{name}`]({ADDRESS})``" for name in NAMES) + " in the page.\n"
