@@ -1,7 +1,8 @@
 """Lost links, catch-all addresses and website signs in code are found; usage lines and real links are not."""
+import time
 import unittest
 from test_quality_topology import check
-from drafting.quality_links import unresolved
+from drafting.quality_links import scan
 from drafting.quality_pages import inspect_page, split
 
 ADDRESS = "https://example.org/library/"
@@ -10,6 +11,10 @@ NAMES = ("open", "close", "read", "write", "flush")
 
 def named(report, code):
     return [f for f in report["all_findings"] if f["code"] == code]
+
+
+def unresolved(text):
+    return scan(text)[0]
 
 
 def page(text):
@@ -38,6 +43,24 @@ class LostLinks(unittest.TestCase):
                      "See [the `Worker` type] and [Worker or JobRunner] for the two choices.\n"):
             self.assertEqual(unresolved(text), [], text)
 
+    def test_an_escaped_bracket_does_not_hide_a_lost_link_on_its_line(self):
+        self.assertEqual(unresolved("Write \\[JobRunner] as text, then start the [JobRunner].\n"), [(1, "JobRunner")])
+        self.assertEqual(unresolved("Write \\[JobRunner\\] or `\\[JobRunner]` as text.\n"), [])
+
+    def test_lines_stay_exact_after_wrapped_code_and_tags(self):
+        self.assertEqual(unresolved("# Queue\n\nWrite `first\nsecond` before a [JobRunner].\n"), [(4, "JobRunner")])
+        self.assertEqual(unresolved("Run `a b` and ``c\nd`` with <b\nid=\"x\">a</b> [JobRunner].\n"), [(3, "JobRunner")])
+        self.assertEqual(unresolved("A wrapped `list\nof`[JobRunner] is a type argument.\n"), [])
+
+    def test_brackets_inside_html_links_and_code_are_left_alone(self):
+        self.assertEqual(unresolved("A <a href=\"worker.md\">[JobRunner]</a> and <code>[JobRunner]</code> run.\n"), [])
+        self.assertEqual(unresolved("<a id=\"runner\"></a>A [JobRunner] runs <code>jobs.\n"), [(1, "JobRunner")])
+
+    def test_a_long_unclosed_name_is_scanned_at_once(self):
+        start = time.perf_counter()
+        self.assertEqual(unresolved("Read [Aa" + "A" * 26 + "! for details and the [JobRunner].\n"), [(1, "JobRunner")])
+        self.assertLess(time.perf_counter() - start, 0.5)
+
     def test_one_review_finding_a_page_counts_every_place(self):
         report = check({"references/queue.md": "# Queue\n\nA [`Worker`] takes jobs from the queue and hands each one "
                                                "to a [JobRunner]. A second [`Worker`] waits until the first one stops.\n",
@@ -60,6 +83,18 @@ class CatchAllAddresses(unittest.TestCase):
         self.assertEqual(found[0]["path"], "references/close.md")
         detail = found[0]["detail"]
         self.assertEqual((detail["target"], detail["names"], detail["links"], detail["pages"]), (ADDRESS, 5, 5, 5))
+
+    def test_every_form_of_a_rendered_code_link_counts(self):
+        for form in ("[``{}``](" + ADDRESS + ")", "[`{}`](" + ADDRESS + " \"Library\")", "[`{}`](<" + ADDRESS + ">)", "[`{}`][library]"):
+            text = "# Calls\n\nUse " + ", ".join(form.format(name) for name in NAMES) + ".\n\n[library]: " + ADDRESS + "\n"
+            self.assertEqual({(name, address) for _, name, address in scan(text)[1]}, {(name, ADDRESS) for name in NAMES}, form)
+        address = "https://example.org/call_(library)/{}"
+        text = "Use " + ", ".join(f"[`{name}`]({address.format(name)})" for name in NAMES) + ".\n"
+        self.assertEqual({found for _, _, found in scan(text)[1]}, {address.format(name) for name in NAMES})
+
+    def test_links_shown_in_code_spans_do_not_count(self):
+        shown = "# Links\n\nWrite " + ", ".join(f"``[`{name}`]({ADDRESS})``" for name in NAMES) + " in the page.\n"
+        self.assertEqual(scan(shown), ([], []))
 
     def test_fewer_names_fragments_local_pages_and_word_links_are_left_alone(self):
         repeated = {f"references/copy-{n}.md": text for n, text in enumerate(self.pages(["open"] * 1).values())}

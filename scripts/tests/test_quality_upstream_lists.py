@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 import uuid
 from drafting.quality import audit
-from drafting.quality_pages import inspect_page, split
+from drafting.quality_pages import inspect_page, paragraphs, split
 
 TARGET = "# {}\n\nThe method returns the stored value and leaves the source unchanged for later callers.\n"
 ROUTES = "- Open when reading a value. [First](a.md).\n- Open when reading a value. [Second](b.md).\n"
@@ -52,6 +52,13 @@ class UpstreamLists(unittest.TestCase):
         catalog = json.dumps({"topics": [{"topic": "First", "file": "references/a.md", "summary": "Reading a value."},
                                          {"topic": "Second", "file": "references/b.md", "summary": "Reading a value."}]})
         self.assertIn(("duplicate_trigger", "definite"), confidences("api-list.json", catalog))
+        self.assertIn(("duplicate_route", "definite"), confidences("README.md", "- [First](a.md)\n- [First](a.md)\n"))
+
+    def test_a_trigger_beside_a_nested_label_marks_a_router(self):
+        table = "| Trigger | Read |\n| --- | --- |\n" + "| Open when reading a value. | [List[Item]](a.md) |\n" * 2
+        self.assertIn(("duplicate_route", "definite"), confidences("api-routes.md", table))
+        items = "- [List[Item]](a.md): Open when reading a value.\n" * 2
+        self.assertIn(("duplicate_route", "definite"), confidences("api-routes.md", items))
 
     def test_replacement_character_is_damage_unless_the_page_names_it(self):
         mark = chr(0xfffd)
@@ -61,6 +68,12 @@ class UpstreamLists(unittest.TestCase):
         self.assertNotIn("encoding_damage", findings("# Decoding\n\nBad bytes become U+FFFD.\n"))
         self.assertEqual(graded(f"# Decoding\n\nThe caf{mark} is open.\n")["encoding_damage"], {None})
         garbled = "# Decoding\n\nU+FFFD marks bad input, it\u00e2\u20ac\u2122s common.\n"
+        self.assertEqual(graded(garbled)["encoding_damage"], {None})
+
+    def test_headings_count_when_replacement_characters_are_graded(self):
+        mark = chr(0xfffd)
+        self.assertEqual(graded(f"# Replacement character\n\nBad bytes become {mark}.\n")["encoding_damage"], {"review"})
+        garbled = f"# Caf\u00c3\u00a9\n\nThe decoder writes U+FFFD ({mark}) for bad input.\n"
         self.assertEqual(graded(garbled)["encoding_damage"], {None})
 
     def test_years_are_not_section_numbers(self):
@@ -82,6 +95,33 @@ class UpstreamLists(unittest.TestCase):
             (root / "SKILL.md").write_text("# Example\n\n" + routes, encoding="utf-8", newline="\n")
             self.assertEqual("repeated_paragraph" in audit(root)["findings"], wanted)
 
+    def test_addresses_shown_in_code_spans_stay_visible(self):
+        text = "The service reads this value once at start, keeps it for the whole run, and refuses to start when it is " \
+               "missing, empty, or longer than the limit of the storage behind it, as {} shows.\n"
+        shown = {paragraphs([(1, text.format(f"`[guide]({name}.md)`"))])[0] for name in ("one", "two")}
+        self.assertEqual(len(shown), 2)
+        linked = {paragraphs([(1, text.format(f"[`guide`]({name}.md)"))])[0] for name in ("one", "two")}
+        self.assertEqual(len(linked), 1)
+
+    def test_a_link_below_a_line_that_is_no_open_sentence_stays_a_footer(self):
+        for above in ("- Configure logging", "2. Configure logging", "> Configure logging", "[guide]: https://example.org/guide",
+                      "Configure logging\n"):
+            found = findings(f"# Verify\n\nThe probe answers.\n\n{above}\n[Next: Deploy](deploy.md)\n")
+            self.assertIn("navigation_footer", found, above)
+        bold = "# Verify\n\n**If the probe answers**, you can move to the\n[next section](other.md).\n"
+        self.assertNotIn("navigation_footer", findings(bold))
+
+    def test_a_wrapped_sentence_on_many_pages_is_no_repeated_footer(self):
+        root = Path(os.environ["SKILL_DRAFTING_TEST_ROOT"]) / uuid.uuid4().hex
+        (root / "references").mkdir(parents=True)
+        for ending, wanted in (("you can move to the\n[next section](a.md).\n", False), ("it works.\n\n[Glossary](a.md)\n", True)):
+            for n in range(10):
+                (root / f"references/page-{n}.md").write_text(f"# Page {n}\n\nSetting {n} is read once.\n\nIf the probe answers, {ending}",
+                                                              encoding="utf-8", newline="\n")
+            routes = "".join(f"- Open when setting {n} matters. [Page {n}](references/page-{n}.md).\n" for n in range(10))
+            (root / "SKILL.md").write_text("# Example\n\n" + routes, encoding="utf-8", newline="\n")
+            self.assertEqual("navigation_footer" in audit(root)["findings"], wanted)
+
     def test_link_line_inside_a_paragraph_is_no_footer(self):
         wrapped = "# Verify\n\nIf the probe answers, the setup works and you can move to the\n[next section](other.md).\n"
         self.assertNotIn("navigation_footer", findings(wrapped))
@@ -96,6 +136,7 @@ class UpstreamLists(unittest.TestCase):
         self.assertEqual(graded("# Verify\n\nFor the reasons,\n" + cited + "\n")["navigation_footer"], {"review"})
         website = "# Verify\n\nThe probe answers.\n\n[Previous](https://example.org/a) | [Next](https://example.org/b)\n"
         self.assertEqual(graded(website)["navigation_footer"], {"review"})
+        self.assertEqual(graded("# Verify\n\nThe probe answers.\n\n[Next](//example.org/b)\n")["navigation_footer"], {"review"})
         mixed = "# Verify\n\nThe probe answers.\n\n[Previous](https://example.org/a) | [Next](two.md)\n"
         self.assertEqual(graded(mixed)["navigation_footer"], {None})
 

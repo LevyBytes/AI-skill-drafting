@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from pathlib import Path, PurePosixPath
 from statistics import median
 from .quality_pages import NAVIGATION_ONLY, inspect_page, is_router, load, split
-from .quality_routes import collect, depths, identifier_index, inspect_routes, report_mangled
+from .quality_routes import INDEX_NAMES, collect, depths, identifier_index, inspect_routes, report_mangled
 from .quality_topology import inspect_topology
 from .quality_context import inspect as inspect_context
 from .quality_context_routes import inspect as inspect_context_routes
@@ -59,7 +59,6 @@ CODES = {
     "unresolved_bracket": ("extraction", "review"),
     "catch_all_external_url": ("extraction", "review"),
 }
-INDEX_NAMES = {"index.md", "reference-index.md", "readme.md"}
 NOT_PROVEN = ["meaning that drifted or broke during rewording", "facts that disagree with the source",
               "examples that no longer work", "whether a short page is complete for its subject"]
 
@@ -134,7 +133,7 @@ def audit(root, out=None, samples=3, proposal=None):
     return report
 
 
-def inspect_folders(pages, folders, add, paths=()):
+def inspect_folders(pages, folders, add, paths):
     by = defaultdict(list)
     for path, info in pages.items():
         by[str(PurePosixPath(path).parent)].append(info)

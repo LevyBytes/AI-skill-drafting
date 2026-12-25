@@ -154,7 +154,8 @@ def report_mangled(add, path, text, index, detail):
             "likely" if CODE_SHAPE.search(found[0]) and collapsed else "review")
 
 
-ROUTING_NAMES = {"skill.md", "index.md", "reference-index.md"}
+INDEX_NAMES = {"index.md", "reference-index.md", "readme.md"}
+ROUTING_NAMES = INDEX_NAMES | {"skill.md"}
 
 
 def inspect_routes(routes, junk, index, add, headings=None):
@@ -169,7 +170,7 @@ def inspect_routes(routes, junk, index, add, headings=None):
         # A content page can be mostly links, such as a list of released APIs; its links are the documentation.
         # A catalog and a page with an "Open when" trigger always route.
         content = PurePosixPath(source).name.casefold() not in ROUTING_NAMES and not source.endswith(".json") \
-            and not any(r["trigger"].casefold().startswith("open when") for r in items)
+            and not any("Open when" in r["trigger"] for r in items)
         navigable = [r for r in items if (r["trigger"].strip() or r.get("item"))
                      and not r["target"].endswith(".json")]
         repeats = Counter(r["target"] for r in items if not r["target"].endswith(".json"))

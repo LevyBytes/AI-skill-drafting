@@ -40,7 +40,9 @@ BOLD_VALUE = re.compile(r"\*\*(?=\S)[^*\n]+\*\*")
 COMMAND_STEP = re.compile(r"(?:^|[.!?]\s+)(?:select|choose|press|run|set|enter|click|drag|type|save|delete)\b", re.I)
 NAVIGATION_ONLY = re.compile(r"^(?:<[^>]+>\s*)+$|^(?:\w+:\s*)?\[[^\]]*\]\([^)]+\)\.?$"
                              r"|^(?:\[[^\]]*\]\([^)]+\)[\s\W]{0,4}){2,}$")
-SEQUENCE = re.compile(r"\[(?:previous|next|continue|back)\b[^\]]*\]\((https?:)?", re.I)
+SEQUENCE = re.compile(r"\[(?:previous|next|continue|back)\b[^\]]*\]\(<?((?:https?:)?//)?", re.I)
+# Lines that end their own block or label, so a link below them does not finish their sentence.
+NO_SENTENCE = re.compile(r"[-*+]\s|[|>]|\d+[.)]\s|\[[^\]]+\]:|[A-Z][\w ]*:")
 # The sign a documentation website puts beside a code example to open a tooltip.
 TOOLTIP_SIGN = re.compile(r"(?:^|\s)\u24d8\s*$")
 DOUBLED = re.compile(r"(.+?):\s*(.+)")
@@ -309,9 +311,10 @@ def inspect_page(path, parsed, folders, add, common=frozenset()):
         add("multiple_titles", path, {"titles": [t[:60] for (_, t), level in zip(headings, levels) if level == 1][:4]})
     # One link that finishes the sentence of the line above belongs to that paragraph.
     before = {number + 1: line for number, line in body}
-    footer = [line for number, line in body if NAVIGATION_ONLY.match(line) and SEQUENCE.search(line)
-              and not (line.count("](") == 1 and re.search(r"[a-z,]$", before.get(number, ""))
-                       and not re.match(r"[A-Z][\w ]*:", before[number]))]
+    sequence = [(number, line) for number, line in body if NAVIGATION_ONLY.match(line) and SEQUENCE.search(line)]
+    finishing = {number for number, line in sequence if line.count("](") == 1
+                 and re.search(r"[a-z,]$", before.get(number, "")) and not NO_SENTENCE.match(before[number])}
+    footer = [line for number, line in sequence if number not in finishing]
     # A sequence link that leaves the skill can be a citation in a sentence, so it only asks for review.
     inside = [line for line in footer if any(not found.group(1) for found in SEQUENCE.finditer(line))]
     outside = [line for line in footer if line not in inside]
@@ -321,7 +324,8 @@ def inspect_page(path, parsed, folders, add, common=frozenset()):
         add("navigation_footer", path, {"tokens": sum(len(line) for line in outside) // 4, "external": True}, "review")
     last = body[-1][1] if body else ""
     attribution = re.match(r"^Sources?:\s*\[", last, re.I)
-    links = tuple(LINK_TEXT.findall(last)) if NAVIGATION_ONLY.match(last) and not footer and not attribution else ()
+    links = tuple(LINK_TEXT.findall(last)) if NAVIGATION_ONLY.match(last) and not footer and not attribution \
+        and body[-1][0] not in finishing else ()
     glued_code = [n for n, line in body + headings if glued_span(line)]
     if glued_code:
         add("glued_code", path, {"lines": sorted(glued_code)[:5]})
@@ -357,14 +361,15 @@ def inspect_page(path, parsed, folders, add, common=frozenset()):
     if empty and (text or code):
         add("empty_section", path, {"lines": empty[:5]})
     grammar = grammar_lines(prose)
-    everything = [line for _, line in prose] + [line for block in blocks for line in block["lines"]]
+    outside_prose = [title for _, title in headings] + [line for block in blocks for line in block["lines"]]
+    everything = [line for _, line in prose] + outside_prose
     shown = NAMED_REPLACEMENT.search("\n".join(everything))
 
     def garbled(line):
         return len([found for found in MOJIBAKE.findall(line) if not (shown and found == "\ufffd")])
     damage = sum(garbled(line) + (0 if number in grammar else
                  len(LOST_CHARACTER.findall(re.sub(r"\([^)\s]*\)", " ", without_literals(line)))))
-                 for number, line in prose) + sum(garbled(line) for block in blocks for line in block["lines"])
+                 for number, line in prose) + sum(garbled(line) for line in outside_prose)
     if damage:
         add("encoding_damage", path, {"count": damage})
     elif shown and any("\ufffd" in line for line in everything):
@@ -413,6 +418,15 @@ def inspect_page(path, parsed, folders, add, common=frozenset()):
         "paragraphs": paragraphs(body), "footer": links and (links, len(last) // 4)}
 
 
+def visible(text):
+    """The text a reader sees: a link's label without its address, and a link shown in a code span whole."""
+    kept, end = [], 0
+    for link in LINK_TEXT.finditer(without_literals(text)):
+        kept += [text[end:link.start()], text[link.start(1):link.end(1)]]
+        end = link.end()
+    return "".join(kept) + text[end:]
+
+
 def paragraphs(body):
     """Normalized prose paragraphs long enough that a repeat is real token waste."""
     runs, run, last = [], [], None
@@ -424,6 +438,5 @@ def paragraphs(body):
         last = number
     if run:
         runs.append(run)
-    # A reader reads the words of a link, not its address.
-    keys = [" ".join(WORD.findall(LINK_TEXT.sub(r"\1", " ".join(r)).lower())) for r in runs]
+    keys = [" ".join(WORD.findall(visible(" ".join(r)).lower())) for r in runs]
     return [key for key in keys if key.count(" ") >= 24]
