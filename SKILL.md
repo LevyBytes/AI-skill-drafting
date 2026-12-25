@@ -4,7 +4,7 @@ description: "Use when creating, substantially revising, repairing or reviewing 
 license: Apache-2.0
 compatibility: "Bundled tooling requires Python 3.12 or newer, PyYAML, markdown-it-py and jsonschema. Reading the references requires no runtime or network access."
 metadata:
-  last-updated: "2026-11-29"
+  last-updated: "2026-12-24"
 ---
 
 # Context Router
