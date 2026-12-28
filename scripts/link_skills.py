@@ -2,11 +2,13 @@
 """Link skills kept in one central folder into agents' and projects' skills folders, so every project shares one copy.
 
 Usage:
-  python link_skills.py [--skills-root <central folder>] [--into <skills folder>]... [--skill <name>]... [--apply]
+  python link_skills.py [--skills-root <central folder>] [--variable <name>] [--into <skills folder>]...
+                        [--skill <name>]... [--apply]
   python link_skills.py --self-test --work <fixture folder>
 
-The central folder defaults to the DEVSKILLS environment variable, and the skills folders to the user's Claude Code and
-Codex folders, ~/.claude/skills and ~/.agents/skills. Each skill is a direct subfolder of the central folder holding
+Without --skills-root the central folder is the one the --variable environment variable holds: any name, SKILLS when it
+is left out. The skills folders default to the user's Claude Code and Codex folders, ~/.claude/skills and
+~/.agents/skills. Each skill is a direct subfolder of the central folder holding
 SKILL.md. Without --apply the script prints its plan: each link it would make, each link that is already correct and
 each conflict. With --apply it makes the planned links and any missing skills folder: on Windows a directory junction,
 made directly rather than through cmd, so no character in a path can break it, and with no administrator rights;
@@ -26,6 +28,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+DEFAULT_VARIABLE = "SKILLS"
 
 
 class Refusal(ValueError):
@@ -265,23 +268,26 @@ def run_self_test(work: Path) -> int:
         script = Path(__file__).resolve()
         home = base / "home"
         home.mkdir()
-        env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "DEVSKILLS": str(central), "USERPROFILE": str(home),
+        env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", DEFAULT_VARIABLE: str(central), "USERPROFILE": str(home),
                "HOME": str(home)}
         command = [sys.executable, "-X", "utf8", "-I", "-B", str(script), "--skill", "alpha"]
         planned = subprocess.run(command, capture_output=True, text=True, env=env, creationflags=HIDDEN)
         assert planned.returncode == 0 and str(home / ".claude" / "skills" / "alpha") in planned.stdout \
             and str(home / ".agents" / "skills" / "alpha") in planned.stdout, planned.stdout + planned.stderr
-        detail = "takes the central folder from DEVSKILLS and plans links into ~/.claude/skills and ~/.agents/skills"
+        detail = "takes the central folder from SKILLS and plans links into ~/.claude/skills and ~/.agents/skills"
         if can_link:
             applied = subprocess.run(command + ["--apply"], capture_output=True, text=True, env=env, creationflags=HIDDEN)
             assert applied.returncode == 0, applied.stdout + applied.stderr
             for folder in (home / ".claude" / "skills", home / ".agents" / "skills"):
                 assert linked_to(folder / "alpha") == Path(os.path.realpath(central / "alpha")), folder
             detail += ", makes both folders and links on --apply"
-        unset = {key: value for key, value in env.items() if key != "DEVSKILLS"}
+        unset = {key: value for key, value in env.items() if key != DEFAULT_VARIABLE}
+        named = subprocess.run(command + ["--variable", "AGENT_SKILLS"], capture_output=True, text=True,
+                               env={**unset, "AGENT_SKILLS": str(central)}, creationflags=HIDDEN)
+        assert named.returncode == 0 and str(home / ".claude" / "skills" / "alpha") in named.stdout, named.stdout + named.stderr
         missing = subprocess.run(command, capture_output=True, text=True, env=unset, creationflags=HIDDEN)
-        assert missing.returncode == 2 and "DEVSKILLS" in missing.stdout, missing.stdout + missing.stderr
-        return detail + ", and refuses when neither --skills-root nor DEVSKILLS names the central folder"
+        assert missing.returncode == 2 and "SKILLS is not set" in missing.stdout, missing.stdout + missing.stderr
+        return detail + ", or from the variable --variable names, and refuses when neither gives a central folder"
 
     try:
         for name, test in (("plan", planning), ("apply", applying), ("repeat", repeated), ("conflicts", conflicts),
@@ -308,7 +314,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--skills-root", type=Path, help="the central folder; each skill is a subfolder holding SKILL.md "
-                        "(default: the DEVSKILLS environment variable)")
+                        "(default: the folder the --variable environment variable holds)")
+    parser.add_argument("--variable", default=DEFAULT_VARIABLE, help="the environment variable that holds the central "
+                        "folder, any name (default: %(default)s)")
     parser.add_argument("--into", type=Path, action="append", help="a skills folder to link into; repeat it for each "
                         "(default: ~/.claude/skills and ~/.agents/skills)")
     parser.add_argument("--skill", action="append", default=[], help="a skill to link; repeat it, or leave it out for every skill")
@@ -321,9 +329,11 @@ def main(argv: list[str] | None = None) -> int:
             print("FAILED   self_test_work: --work is required so fixtures stay under an approved folder")
             return 2
         return run_self_test(args.work)
-    skills_root = args.skills_root or (Path(os.environ["DEVSKILLS"]) if os.environ.get("DEVSKILLS") else None)
+    held = os.environ.get(args.variable)
+    skills_root = args.skills_root or (Path(held) if held else None)
     if skills_root is None:
-        print("FAILED   arguments: pass --skills-root, or set DEVSKILLS to the central skills folder")
+        print(f"FAILED   arguments: {args.variable} is not set; pass --skills-root, the central skills folder, or "
+              "--variable, the variable that holds it")
         return 2
     try:
         return run(skills_root, args.into or default_targets(), args.skill, args.apply)

@@ -8,26 +8,37 @@ This is the owner's library presentation pattern, not an Agent Skills specificat
 
 1. One `#` heading: the human-readable skill title followed by "Agent Skill".
 2. The animated banner `.github/readme-banner.svg` immediately below the heading.
-3. A concrete summary naming what the agent gets (subject, version, sources) and what it can check with it.
-4. The draft status line when the skill has no scripts or no assets: "**Status: early draft.** The reference pages are in place; scripts, assets and evaluations will be added over time." Name only the parts that are actually missing.
-5. Install, Supported agents, Use and What's inside, then subskills and version limits when present.
-6. "When agents load this skill" with the exact decoded `description` from SKILL.md frontmatter, then the work behind the references, Contributing, and Sources and license.
+3. One paragraph of two sentences: the documentation the skill comes from with its version and page count, then "Scripts will be added as they are developed or contributed." Every README carries the second sentence, including one whose skill already has scripts.
+4. Scope.
+5. Skill Contents.
+6. Example Queries.
+7. Installation: npx first, then Shared Installation.
+8. Supported Agents.
+9. Skill Conformance.
+10. Contributing.
+11. Sources and License.
 
-Start from the [README template](../../assets/readme.md.template) and replace every placeholder. Do not paraphrase the trigger, include YAML quoting, or add a prefix such as "Use this skill:". When the trigger changes, update that section with it.
+Start from the [README template](../../assets/readme.md.template) and replace every placeholder. A section that only one skill needs, such as related projects, goes between Skill Contents and Example Queries.
 
-## Writing the remainder
+## Writing the sections
 
+- **Wording:** positive statements that say what the skill covers and does, each fact once. Headings name their content, such as "Skill Contents" and "Example Queries".
 - **Concrete and exact:** name specific things, versions and agents. Count pages, operators or files from the package itself; never estimate.
-- **Install:** keep the template's Install section: the quick install, which is one `npx skills add LevyBytes/{{repository_name}}` command with what it needs, asks and sends, then a paragraph on one shared skills folder and the storage linking saves, then collapsed Windows directions and collapsed Linux directions. Each opens with the shell its commands run in and `install_skill.py`, downloaded and run for this skill, then gives every step by hand, each command explained: saving `DEVSKILLS`, the folders, the clone, `link_skills.py` and the four link commands, as [Shared skills folder](../operations/shared-skills-folder.md) describes. Fill in the repository and the skill's `name`, which names every folder and link; the clone line adds "and in lowercase" when the repository name has capitals. Skill-drafting's own README runs both scripts from its `scripts` folder, so it has no second clone.
-- **Supported agents:** keep the template's table. List an agent only when its own documentation says it loads Agent Skills, link that page and give the folder it names. When an agent's products read different folders, name the products the row covers and say below the table which ones the shared copy does not reach. State which agents the skill has been used with and which come from documentation only.
-- **Tone:** describe and offer; never order the reader. Write "You can also call it with" rather than "type", and "explains what to match" rather than "read this first". Policy statements the owner set, such as the contribution policy, are the exception.
-- **Example prompts:** three or four, each answered by a reference page you opened. For an early draft, use lookup and explanation prompts; never imply scripts, automation or evaluations the package does not have.
-- **What's inside:** a table of areas with exact counts, each linked to a readable index.
+- **Scope:** one or two sentences naming the subjects, products and versions. A safety requirement, such as running every test inside a guest, belongs here too.
+- **Skill Contents:** a table of areas with exact counts, each linked to a readable index. Scripts follow in a second table: what each one does and what it needs to run.
+- **Example Queries:** three to six, each answered by a reference page you opened. The template's two closing sentences say how the skill loads and how to call it by name.
+- **Installation:** keep the template's section and fill in the repository and the skill's `name`, which names every folder and link. It holds one `npx skills add` command, then Shared Installation: why links are used, including enabling and disabling a skill for each task, the example folder and variable, and collapsed Windows and Linux directions. Each set of directions gives the scripted installation, the manual steps and the commands that disable the skill, as [Shared skills folder](../operations/shared-skills-folder.md) describes. The folder and variable are examples, and the reader can choose others.
+- **The scripted installation is an offer:** `install_skill.py` comes from the skill-drafting skill, and a README says it is available from there. Every skill works on its own. Skill-drafting's own README says that it is included.
+- **Supported Agents:** keep the template's table. List an agent only when its own documentation says it loads Agent Skills, link that page and give the folder it names.
+- **Skill Conformance:** keep the template's sentence once the package passes the [structural checks](../verification/structural-checks.md).
+- **Tone:** describe and offer; never order the reader.
 - Describe the interpretation, restructuring and source checks truthfully, without claiming universal correctness, completeness or measured performance.
 
-Only for a multi-skill (a collection of product or subskill areas), give each subskill its own `###` heading under one section, such as "Products". The heading names the subskill and its main search terms, for example "Photoshop: image editing, UXP plugins and Photoshop cloud APIs". The paragraph below it describes what the area holds with exact counts per subarea and links its README.md or `references/<product>/INDEX.md`. Review nested SKILL.md files and existing routers to distinguish product subskills from reference areas; do not turn ordinary topic folders into imaginary subskills. A single skill has no such section.
+Only for a multi-skill (a collection of product or subskill areas), give each subskill its own `###` heading under Skill Contents. The heading names the subskill and its main search terms, for example "Photoshop: image editing, UXP plugins and Photoshop cloud APIs". The paragraph below it describes what the area holds with exact counts per subarea and links its README.md or `references/<product>/INDEX.md`. Review nested SKILL.md files and existing routers to distinguish product subskills from reference areas; do not turn ordinary topic folders into imaginary subskills.
 
-Task links point to the relevant Markdown reference or readable subject index. Check the destination and follow its routes to the promised material. Do not send README readers through JSON or JSONL routing catalogs. Use SKILL.md links only when explicitly directing readers to agent instructions. Nested operational READMEs keep their own purpose and do not receive this layout.
+A subskill's own `references/<subskill>/README.md` keeps the heading, the banner, the summary paragraph, Scope and Skill Contents, then links the main README's Installation section and the contribution guide, and ends with Sources and License. Other nested READMEs keep their own purpose and do not receive this layout.
+
+Task links point to the relevant Markdown reference or readable subject index. Check the destination and follow its routes to the promised material. Do not send README readers through JSON or JSONL routing catalogs. Use SKILL.md links only when explicitly directing readers to agent instructions.
 
 ## Banner and social card
 
@@ -45,30 +56,29 @@ Task links point to the relevant Markdown reference or readable subject index. C
 
 ## Contribution guide and security policy
 
-Copy the [contribution guide template](../../assets/contributing.md.template) to `.github/CONTRIBUTING.md`. Pull requests come from approved contributors only, after an issue the maintainer reviews together with the contributor's GitHub account; new maintainers are approved the same way. When the skill has tests, step 3 names the command that runs them, and the guide ends by sending security reports to SECURITY.md. The README's Contributing section states the same policy and links the guide.
+Copy the [contribution guide template](../../assets/contributing.md.template) to `.github/CONTRIBUTING.md`. Pull requests come from approved contributors only, after an issue the maintainer reviews together with the contributor's GitHub account; new maintainers are approved the same way. When the skill has tests, step 3 names the command that runs them, and the guide ends by sending security reports to SECURITY.md. The README's Contributing section states the same policy, links the guide and says why the policy exists.
 
 Write `SECURITY.md` at the repository root from the [security policy template](../../assets/security.md.template). Its opening says whether the skill holds pages only, pages and example code, or scripts. Its design bullets give each script's network use, the programs it starts and the files it writes only as checked in the code, and link a script reference page that lists them. When the repository's owner keeps a `FUNDING.yml`, copy it unchanged to `.github/FUNDING.yml`.
 
-## Exact Sources and license section
+## Sources and License section
 
-End every root and nested README with exactly this section and these two paragraphs. Change only the official documentation URL and the relative LICENSE destination:
+End every main and subskill README with this section, changing the official documentation URL and, in a subskill, the relative LICENSE path:
 
 ```markdown
-## Sources and license
+## Sources and License
 
-Skill reference documentation is interpreted content for use in open source projects. Check against [official documentation sources]({{official_source_url}}) when dealing with defects or issues that may come up from interpreting this skill's references.
+The reference pages are interpreted from the [official documentation]({{official_source_url}}). Report errors by opening an issue.
 
-Licensed under **Apache-2.0**; see [LICENSE]({{license_relative_path}}). Part of the [Agent Kaizen](https://github.com/LevyBytes/agent-kaizen) skill library.
+Licensed under **Apache-2.0**; see [LICENSE](LICENSE). This skill is part of my [Agent Kaizen](https://github.com/LevyBytes/agent-kaizen) skill library, which supports my [SAVMI](https://github.com/LevyBytes/agent-kaizen/blob/HEAD/docs/KAIZEN_SYSTEM.md) framework.
 ```
 
-No additional paragraphs, attribution lists, bundled-license lists, subheadings or alternate licensing prose belong in this section. Do not add a duplicate license section elsewhere. Bundle no upstream license, notice or attribution files, license pages or copyright headers. Use portable relative LICENSE paths. Verify that the official documentation URL opens the relevant primary documentation.
+A skill interpreted from several sources names each one with its link in the first paragraph. A trademark notice or a list of approved dependencies goes in its own paragraph between the two. Bundle no upstream license, notice or attribution files, license pages or copyright headers. Verify that the official documentation URL opens the relevant primary documentation.
 
 ## Review checks
 
-- The heading, banner, summary and status line come first, in that order; `.github/readme-banner.svg`, `.github/CONTRIBUTING.md` and `SECURITY.md` exist.
-- The trigger section equals the parsed frontmatter description exactly.
-- The Install section matches the template with this skill's repository and skill names, every command parses in PowerShell or bash, and the `install_skill.py` and `link_skills.py` links open the scripts on GitHub.
-- Every count is recomputed from the package; every example prompt's reference page exists.
+- The heading, banner and summary paragraph come first, in that order, and the sections follow the required order; `.github/readme-banner.svg`, `.github/CONTRIBUTING.md` and `SECURITY.md` exist.
+- The Installation section matches the template with this skill's repository and skill names, every command parses in PowerShell or bash, and the `install_skill.py` link opens the script on GitHub.
+- Every count is recomputed from the package; every example query's reference page exists.
 - Every local link resolves; no template tokens remain; files use LF line endings.
 - The banner and card were rendered and checked at their exact sizes, with this skill's own art, and the banner's whole loop was watched.
-- The Sources and license section matches the template exactly.
+- The Sources and License section matches the text above.

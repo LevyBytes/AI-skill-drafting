@@ -2,258 +2,311 @@
 
 ![{{banner_alt}}](.github/readme-banner.svg)
 
-{{concrete_summary_naming_what_the_agent_gets_and_what_it_checks}}
+{{source_documentation}}, structured as {{page_count}} reference pages for AI coding agents. Scripts will be added as they are developed or contributed.
 
-{{draft_status_line_when_the_skill_has_no_scripts_or_no_assets}}
+## Scope
 
-## Install
+{{scope_in_one_or_two_sentences}}
 
-### Quick install
+## Skill Contents
 
-This needs [Node.js](https://nodejs.org/en/download) 22.20 or newer and [Git](https://git-scm.com/downloads), and uses the open source [skills CLI](https://github.com/vercel-labs/skills):
+{{table_of_areas_with_exact_counts_linked_to_readable_indexes}}
+
+## Example Queries
+
+{{three_to_six_example_queries_each_answered_by_a_reference_page}}
+
+The skill loads automatically when a request matches its scope. It can also be called by name: `/{{skill_name}}` in Claude Code, `${{skill_name}}` in Codex.
+
+## Installation
+
+### Installation with npx
+
+**Requirements:** [Node.js](https://nodejs.org/en/download) 22.20 or later, and [Git](https://git-scm.com/downloads).
 
 ```sh
 npx skills add LevyBytes/{{repository_name}}
 ```
 
-It asks which of your agents should get the skill, and whether to install it for the current project or your whole account. The CLI sends anonymous usage data to [skills.sh](https://www.skills.sh/), such as the repository, the skill and the agents you chose, and asks it for the skill's security audit results. Setting `DISABLE_TELEMETRY=1` turns off both.
+The [skills CLI](https://github.com/vercel-labs/skills) prompts for the agents and for project or account installation. It sends anonymous usage data to [skills.sh](https://www.skills.sh/). Set `DISABLE_TELEMETRY=1` to disable this.
 
-### One copy for every agent
+### Shared Installation
 
-These commands make a skills folder, copy this skill into it, and link it into the folders Claude Code and Codex load skills from. Linking saves storage space: every agent and project uses the one copy in the skills folder instead of keeping a duplicate of its own, and an update to that copy reaches all of them. The example keeps the skills folder at `D:\dev\SKILLS` on Windows and `~/dev/SKILLS` on Linux, and names it with an environment variable, `DEVSKILLS`; any folder works. Copying the repository needs [Git](https://git-scm.com/downloads).
+One copy of the skill is stored in a central folder and linked into each agent's skills folder, so all agents and projects use the same copy.
+
+Links also enable and disable skills on demand, so context is optimized for each task. Agents load the name and description of every linked skill into context; linking the skills a task needs keeps that context focused.
+
+- **Enable:** link the skill into an agent's skills folder. In Claude Code and Codex, a link in a project's `.claude/skills` or `.agents/skills` folder enables it for that project.
+- **Disable:** remove the link. The skill stays in the central folder, ready to be linked again.
+
+The examples use `D:\SKILLS` on Windows and `~/SKILLS` on Linux, stored in the environment variable `$env:SKILLS` (`$SKILLS` on Linux). Any folder and variable name can be used.
+
+A scripted installation is available from my [skill-drafting](https://github.com/LevyBytes/AI-skill-drafting) skill, which holds agent skills to a higher standard than the [Agent Skills specification](https://agentskills.io/specification) and links one copy to all your agents to save storage space and share improvements. One command saves the variable, creates the folders, clones the skill and links it into `~/.claude/skills` and `~/.agents/skills`. A second command links it for Google Antigravity. `--skills-root` sets the folder and `--variable` sets the variable name.
 
 <details>
 <summary>Windows directions - expand for commands</summary>
 
-These commands run in PowerShell.
+#### Scripted Installation
 
-[`install_skill.py`](https://github.com/LevyBytes/AI-skill-drafting/blob/HEAD/scripts/install_skill.py), from the skill-drafting skill, does every step in this section in one run. It needs Python 3.12 or newer and Git. It prints each step as it goes; without `--apply` it prints the plan and changes nothing.
+**Requirements:** Python 3.12 or later, and Git.
 
-This downloads `install_skill.py` into the current folder:
+1. Download [`install_skill.py`](https://github.com/LevyBytes/AI-skill-drafting/blob/HEAD/scripts/install_skill.py):
 
-```powershell
-Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/LevyBytes/AI-skill-drafting/HEAD/scripts/install_skill.py" -OutFile install_skill.py
-```
+   ```powershell
+   Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/LevyBytes/AI-skill-drafting/HEAD/scripts/install_skill.py" -OutFile install_skill.py
+   ```
 
-This installs the skill: it saves `DEVSKILLS` as `D:\dev\SKILLS` for your Windows account when it is not saved yet, makes the folders, copies the repository into `SKILLS\{{skill_name}}` and links it into `~/.claude/skills` and `~/.agents/skills`. Open a new terminal afterwards so it has `DEVSKILLS`:
+2. Preview the plan:
 
-```powershell
-python install_skill.py --repository https://github.com/LevyBytes/{{repository_name}} --skills-root "D:\dev\SKILLS" --apply
-```
+   ```powershell
+   python install_skill.py --repository https://github.com/LevyBytes/{{repository_name}} --skills-root "D:\SKILLS" --variable SKILLS
+   ```
 
-To run each step yourself instead:
+3. Install the skill:
 
-This saves `DEVSKILLS` for your Windows account, so every terminal opened from now on has it:
+   ```powershell
+   python install_skill.py --repository https://github.com/LevyBytes/{{repository_name}} --skills-root "D:\SKILLS" --variable SKILLS --apply
+   ```
 
-```powershell
-setx DEVSKILLS "D:\dev\SKILLS"
-```
+4. Link the skill for Google Antigravity:
 
-This sets `DEVSKILLS` in the current terminal too, since `setx` reaches only terminals opened afterwards:
+   ```powershell
+   python install_skill.py --repository https://github.com/LevyBytes/{{repository_name}} --skills-root "D:\SKILLS" --variable SKILLS --into "$HOME\.gemini\config\skills" --apply
+   ```
 
-```powershell
-$env:DEVSKILLS = "D:\dev\SKILLS"
-```
+5. Open a new terminal to load `SKILLS`.
 
-This makes the `dev` folder on drive D:, and changes nothing if it already exists:
+#### Manual Installation
 
-```powershell
-New-Item -ItemType Directory -Force -Path "D:\dev"
-```
+**Requirements:** Git.
 
-This makes the `SKILLS` folder inside `dev`, at the path `DEVSKILLS` holds:
+1. Save `SKILLS` for the Windows account:
 
-```powershell
-New-Item -ItemType Directory -Force -Path $env:DEVSKILLS
-```
+   ```powershell
+   setx SKILLS "D:\SKILLS"
+   ```
 
-This copies the skill's repository into a folder of the skill's own name, `{{skill_name}}`, without the repository's `{{repository_prefix}}` prefix{{and_in_lowercase_when_it_has_capitals}}:
+2. Set `SKILLS` in the current terminal:
 
-```powershell
-git clone https://github.com/LevyBytes/{{repository_name}} "$env:DEVSKILLS\{{skill_name}}"
-```
+   ```powershell
+   $env:SKILLS = "D:\SKILLS"
+   ```
 
-Linking takes four commands, which make the agents' skills folders and link the skill into them. [`link_skills.py`](https://github.com/LevyBytes/AI-skill-drafting/blob/HEAD/scripts/link_skills.py), from the skill-drafting skill, does all four in one run, and these two commands use it instead.
+3. Create the `SKILLS` folder:
 
-This copies the skill-drafting skill, which holds the script, into `SKILLS` the same way:
+   ```powershell
+   New-Item -ItemType Directory -Force -Path $env:SKILLS
+   ```
 
-```powershell
-git clone https://github.com/LevyBytes/AI-skill-drafting "$env:DEVSKILLS\skill-drafting"
-```
+4. Clone the skill:
 
-This links the skill into `~/.claude/skills` and `~/.agents/skills`, making either folder when it is missing. The script reads the skills folder from `DEVSKILLS`, needs Python 3.12 or newer, and links every skill in `SKILLS` when `--skill` is left out:
+   ```powershell
+   git clone https://github.com/LevyBytes/{{repository_name}} "$env:SKILLS\{{skill_name}}"
+   ```
 
-```powershell
-python "$env:DEVSKILLS\skill-drafting\scripts\link_skills.py" --skill {{skill_name}} --apply
-```
+5. Create the Claude Code skills folder:
 
-Without the script, these four commands do the same by hand:
+   ```powershell
+   New-Item -ItemType Directory -Force -Path "$HOME\.claude\skills"
+   ```
 
-This makes Claude Code's personal skills folder, `~/.claude/skills`, and changes nothing if it already exists:
+6. Link the skill for Claude Code:
 
-```powershell
-New-Item -ItemType Directory -Force -Path "$HOME\.claude\skills"
-```
+   ```powershell
+   New-Item -ItemType Junction -Path "$HOME\.claude\skills\{{skill_name}}" -Target "$env:SKILLS\{{skill_name}}"
+   ```
 
-This links the skill into it as a directory junction, a Windows folder link that needs no administrator rights, so Claude Code loads the copy in `SKILLS`:
+7. Create the skills folder shared by the other agents:
 
-```powershell
-New-Item -ItemType Junction -Path "$HOME\.claude\skills\{{skill_name}}" -Target "$env:DEVSKILLS\{{skill_name}}"
-```
+   ```powershell
+   New-Item -ItemType Directory -Force -Path "$HOME\.agents\skills"
+   ```
 
-This makes Codex's personal skills folder, `~/.agents/skills`, and changes nothing if it already exists:
+8. Link the skill for the other agents:
 
-```powershell
-New-Item -ItemType Directory -Force -Path "$HOME\.agents\skills"
-```
+   ```powershell
+   New-Item -ItemType Junction -Path "$HOME\.agents\skills\{{skill_name}}" -Target "$env:SKILLS\{{skill_name}}"
+   ```
 
-This links the skill into it the same way, so Codex loads the same copy:
+9. Create the Google Antigravity skills folder:
 
-```powershell
-New-Item -ItemType Junction -Path "$HOME\.agents\skills\{{skill_name}}" -Target "$env:DEVSKILLS\{{skill_name}}"
-```
+   ```powershell
+   New-Item -ItemType Directory -Force -Path "$HOME\.gemini\config\skills"
+   ```
+
+10. Link the skill for Google Antigravity:
+
+    ```powershell
+    New-Item -ItemType Junction -Path "$HOME\.gemini\config\skills\{{skill_name}}" -Target "$env:SKILLS\{{skill_name}}"
+    ```
+
+#### Enabling and Disabling the Skill
+
+- Disable the skill in Claude Code:
+
+  ```powershell
+  (Get-Item "$HOME\.claude\skills\{{skill_name}}").Delete()
+  ```
+
+- Disable the skill in the other agents:
+
+  ```powershell
+  (Get-Item "$HOME\.agents\skills\{{skill_name}}").Delete()
+  ```
+
+- Disable the skill in Google Antigravity:
+
+  ```powershell
+  (Get-Item "$HOME\.gemini\config\skills\{{skill_name}}").Delete()
+  ```
+
+- Enable the skill again with the link commands in steps 6, 8 and 10 of Manual Installation.
 
 </details>
 
 <details>
 <summary>Linux directions - expand for commands</summary>
 
-These commands run in bash.
+#### Scripted Installation
 
-[`install_skill.py`](https://github.com/LevyBytes/AI-skill-drafting/blob/HEAD/scripts/install_skill.py), from the skill-drafting skill, does every step in this section in one run. It needs Python 3.12 or newer and Git. It prints each step as it goes; without `--apply` it prints the plan and changes nothing.
+**Requirements:** Python 3.12 or later, and Git.
 
-This downloads `install_skill.py` into the current folder:
+1. Download [`install_skill.py`](https://github.com/LevyBytes/AI-skill-drafting/blob/HEAD/scripts/install_skill.py):
 
-```sh
-curl -fsSLO https://raw.githubusercontent.com/LevyBytes/AI-skill-drafting/HEAD/scripts/install_skill.py
-```
+   ```sh
+   curl -fsSLO https://raw.githubusercontent.com/LevyBytes/AI-skill-drafting/HEAD/scripts/install_skill.py
+   ```
 
-This installs the skill: it saves `DEVSKILLS` as `~/dev/SKILLS` in your shell's startup file when it is not saved yet, makes the folders, copies the repository into `SKILLS/{{skill_name}}` and links it into `~/.claude/skills` and `~/.agents/skills`. Open a new terminal afterwards so it has `DEVSKILLS`:
+2. Preview the plan:
 
-```sh
-python3 install_skill.py --repository https://github.com/LevyBytes/{{repository_name}} --skills-root ~/dev/SKILLS --apply
-```
+   ```sh
+   python3 install_skill.py --repository https://github.com/LevyBytes/{{repository_name}} --skills-root ~/SKILLS --variable SKILLS
+   ```
 
-To run each step yourself instead:
+3. Install the skill:
 
-This saves `DEVSKILLS` in `~/.bashrc`, so every terminal opened from now on has it:
+   ```sh
+   python3 install_skill.py --repository https://github.com/LevyBytes/{{repository_name}} --skills-root ~/SKILLS --variable SKILLS --apply
+   ```
 
-```sh
-echo 'export DEVSKILLS="$HOME/dev/SKILLS"' >> ~/.bashrc
-```
+4. Link the skill for Google Antigravity:
 
-This sets `DEVSKILLS` in the current terminal too, since bash reads `~/.bashrc` only when a terminal starts:
+   ```sh
+   python3 install_skill.py --repository https://github.com/LevyBytes/{{repository_name}} --skills-root ~/SKILLS --variable SKILLS --into ~/.gemini/config/skills --apply
+   ```
 
-```sh
-export DEVSKILLS="$HOME/dev/SKILLS"
-```
+5. Open a new terminal to load `SKILLS`.
 
-This makes the `dev` folder in your home folder, and changes nothing if it already exists:
+#### Manual Installation
 
-```sh
-mkdir -p ~/dev
-```
+**Requirements:** Git.
 
-This makes the `SKILLS` folder inside `dev`, at the path `DEVSKILLS` holds:
+1. Save `SKILLS` in `~/.bashrc`:
 
-```sh
-mkdir -p "$DEVSKILLS"
-```
+   ```sh
+   echo 'export SKILLS="$HOME/SKILLS"' >> ~/.bashrc
+   ```
 
-This copies the skill's repository into a folder of the skill's own name, `{{skill_name}}`, without the repository's `{{repository_prefix}}` prefix{{and_in_lowercase_when_it_has_capitals}}:
+2. Set `SKILLS` in the current terminal:
 
-```sh
-git clone https://github.com/LevyBytes/{{repository_name}} "$DEVSKILLS/{{skill_name}}"
-```
+   ```sh
+   export SKILLS="$HOME/SKILLS"
+   ```
 
-Linking takes four commands, which make the agents' skills folders and link the skill into them. [`link_skills.py`](https://github.com/LevyBytes/AI-skill-drafting/blob/HEAD/scripts/link_skills.py), from the skill-drafting skill, does all four in one run, and these two commands use it instead.
+3. Create the `SKILLS` folder:
 
-This copies the skill-drafting skill, which holds the script, into `SKILLS` the same way:
+   ```sh
+   mkdir -p "$SKILLS"
+   ```
 
-```sh
-git clone https://github.com/LevyBytes/AI-skill-drafting "$DEVSKILLS/skill-drafting"
-```
+4. Clone the skill:
 
-This links the skill into `~/.claude/skills` and `~/.agents/skills`, making either folder when it is missing. The script reads the skills folder from `DEVSKILLS`, needs Python 3.12 or newer, and links every skill in `SKILLS` when `--skill` is left out:
+   ```sh
+   git clone https://github.com/LevyBytes/{{repository_name}} "$SKILLS/{{skill_name}}"
+   ```
 
-```sh
-python3 "$DEVSKILLS/skill-drafting/scripts/link_skills.py" --skill {{skill_name}} --apply
-```
+5. Create the Claude Code skills folder:
 
-Without the script, these four commands do the same by hand:
+   ```sh
+   mkdir -p ~/.claude/skills
+   ```
 
-This makes Claude Code's personal skills folder, `~/.claude/skills`, and changes nothing if it already exists:
+6. Link the skill for Claude Code:
 
-```sh
-mkdir -p ~/.claude/skills
-```
+   ```sh
+   ln -s "$SKILLS/{{skill_name}}" ~/.claude/skills/{{skill_name}}
+   ```
 
-This links the skill into it as a symbolic link, so Claude Code loads the copy in `SKILLS`:
+7. Create the skills folder shared by the other agents:
 
-```sh
-ln -s "$DEVSKILLS/{{skill_name}}" ~/.claude/skills/{{skill_name}}
-```
+   ```sh
+   mkdir -p ~/.agents/skills
+   ```
 
-This makes Codex's personal skills folder, `~/.agents/skills`, and changes nothing if it already exists:
+8. Link the skill for the other agents:
 
-```sh
-mkdir -p ~/.agents/skills
-```
+   ```sh
+   ln -s "$SKILLS/{{skill_name}}" ~/.agents/skills/{{skill_name}}
+   ```
 
-This links the skill into it the same way, so Codex loads the same copy:
+9. Create the Google Antigravity skills folder:
 
-```sh
-ln -s "$DEVSKILLS/{{skill_name}}" ~/.agents/skills/{{skill_name}}
-```
+   ```sh
+   mkdir -p ~/.gemini/config/skills
+   ```
+
+10. Link the skill for Google Antigravity:
+
+    ```sh
+    ln -s "$SKILLS/{{skill_name}}" ~/.gemini/config/skills/{{skill_name}}
+    ```
+
+#### Enabling and Disabling the Skill
+
+- Disable the skill in Claude Code:
+
+  ```sh
+  rm ~/.claude/skills/{{skill_name}}
+  ```
+
+- Disable the skill in the other agents:
+
+  ```sh
+  rm ~/.agents/skills/{{skill_name}}
+  ```
+
+- Disable the skill in Google Antigravity:
+
+  ```sh
+  rm ~/.gemini/config/skills/{{skill_name}}
+  ```
+
+- Enable the skill again with the link commands in steps 6, 8 and 10 of Manual Installation.
 
 </details>
 
-## Supported agents
+## Supported Agents
 
-This is a standard [Agent Skills](https://agentskills.io/) folder. The shared copy above is linked into both folders in this table, so every agent listed can find it.
+| Agent | Skills folder |
+| --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills` |
+| [Codex](https://developers.openai.com/codex/skills) | `~/.agents/skills` |
+| [Google Antigravity](https://antigravity.google/docs/skills) | `~/.gemini/config/skills` |
+| [GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) | `~/.agents/skills` |
+| [Cursor](https://cursor.com/docs/skills) | `~/.agents/skills` |
+| [Pi](https://pi.dev/docs/latest/skills) | `~/.agents/skills` |
+| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/packages/skill/skill-filesystem/README.md) | `~/.agents/skills` |
 
-| Agent | Loads the skill from | Name for `npx skills add --agent` |
-| --- | --- | --- |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills` | `claude-code` |
-| [Codex](https://developers.openai.com/codex/skills) | `~/.agents/skills` | `codex` |
-| [Google Antigravity](https://antigravity.google/docs/skills) app and CLI | `~/.agents/skills` | `antigravity-cli` |
-| [GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) | `~/.agents/skills` | `github-copilot` |
-| [Cursor](https://cursor.com/docs/skills) | `~/.agents/skills` | `cursor` |
-| [Pi](https://pi.dev/docs/latest/skills) | `~/.agents/skills` | `pi` |
-| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/packages/skill/skill-filesystem/README.md) | `~/.agents/skills` | none of its own; installing for `codex` fills the folder it reads |
+## Skill Conformance
 
-The standalone Antigravity IDE is not in the table, because the shared copy does not reach it: it loads skills for your whole account from `~/.gemini/config/skills`. To install it there, add `--agent antigravity --global` to the quick install command.
-
-The skill is used with Claude Code and Codex. For the other agents, the folder comes from each agent's own documentation, and the skill has not been tried in them yet.
-
-## Use
-
-Ask your agent about {{subject}} as usual; it loads the skill when a task matches. You can also call it by name with `/{{skill_name}}` in Claude Code or `${{skill_name}}` in Codex.
-
-{{three_or_four_example_prompts_each_answered_by_a_named_reference_page}}
-
-## What's inside
-
-{{table_of_areas_with_exact_counts_linked_to_readable_indexes}}
-
-{{multi_skill_only_one_heading_per_subskill_with_a_search_friendly_description_of_what_it_holds}}
-
-{{version_and_usage_limits}}
-
-## When agents load this skill
-
-{{skill_description_exact}}
-
-## The work behind the references
-
-{{truthful_summary_of_interpretation_organization_and_verification}}
+This skill meets the [Agent Skills specification](https://agentskills.io/specification), the open standard originally developed by Anthropic, and exceeds its format requirements.
 
 ## Contributing
 
-Pull requests are accepted from approved contributors only. To propose a fix or a feature, first open an issue that describes the change your pull request would make, such as {{example_change}}. The maintainer reviews the issue and your GitHub account, then approves or declines. New maintainers are approved the same way. See [CONTRIBUTING](.github/CONTRIBUTING.md).
+Pull requests are accepted from approved contributors. Open an issue that describes the proposed change; the maintainer reviews the issue and the GitHub account before approval. See [CONTRIBUTING](.github/CONTRIBUTING.md). This is to deal with the unsolicited advertisements and bot spam that now permeate the GitHub community.
 
-## Sources and license
+## Sources and License
 
-Skill reference documentation is interpreted content for use in open source projects. Check against [official documentation sources]({{official_source_url}}) when dealing with defects or issues that may come up from interpreting this skill's references.
+The reference pages are interpreted from the [official documentation]({{official_source_url}}). Report errors by opening an issue.
 
-Licensed under **Apache-2.0**; see [LICENSE]({{license_relative_path}}). Part of the [Agent Kaizen](https://github.com/LevyBytes/agent-kaizen) skill library.
+Licensed under **Apache-2.0**; see [LICENSE](LICENSE). This skill is part of my [Agent Kaizen](https://github.com/LevyBytes/agent-kaizen) skill library, which supports my [SAVMI](https://github.com/LevyBytes/agent-kaizen/blob/HEAD/docs/KAIZEN_SYSTEM.md) framework.
