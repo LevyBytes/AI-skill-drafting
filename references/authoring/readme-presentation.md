@@ -34,9 +34,9 @@ Start from the [README template](../../assets/readme.md.template) and replace ev
 - **Tone:** describe and offer; never order the reader.
 - Describe the interpretation, restructuring and source checks truthfully, without claiming universal correctness, completeness or measured performance.
 
-Only for a multi-skill (a collection of product or subskill areas), give each subskill its own `###` heading under Skill Contents. The heading names the subskill and its main search terms, for example "Photoshop: image editing, UXP plugins and Photoshop cloud APIs". The paragraph below it describes what the area holds with exact counts per subarea and links its README.md or `references/<product>/INDEX.md`. Review nested SKILL.md files and existing routers to distinguish product subskills from reference areas; do not turn ordinary topic folders into imaginary subskills.
+Only for a multi-skill (a collection of product or subskill areas), give each subskill its own `###` heading under Skill Contents. The heading names the subskill and its main search terms, for example "Photoshop: image editing, UXP plugins and Photoshop cloud APIs". The paragraph below it describes what the area holds with exact counts per subarea and links its README.md. Review nested SKILL.md files and existing routers to distinguish product subskills from reference areas; do not turn ordinary topic folders into imaginary subskills.
 
-A subskill's own `references/<subskill>/README.md` keeps the heading, the banner, the summary paragraph, Scope and Skill Contents, then links the main README's Installation section and the contribution guide, and ends with Sources and License. Other nested READMEs keep their own purpose and do not receive this layout.
+A subskill's own `references/<subskill>/README.md` keeps the heading, the banner, the summary paragraph, Scope and Skill Contents, then links the contribution guide and ends with Sources and License. Installation belongs to the main README, since users install the whole repository. Other nested READMEs keep their own purpose and do not receive this layout.
 
 Task links point to the relevant Markdown reference or readable subject index. Check the destination and follow its routes to the promised material. Do not send README readers through JSON or JSONL routing catalogs. Use SKILL.md links only when explicitly directing readers to agent instructions.
 
@@ -62,17 +62,25 @@ Write `SECURITY.md` at the repository root from the [security policy template](.
 
 ## Sources and License section
 
-End every main and subskill README with this section, changing the official documentation URL and, in a subskill, the relative LICENSE path:
+End every main and subskill README with this section, changing the official documentation URL, the skill title and, in a subskill, the relative license and NOTICE paths:
 
 ```markdown
 ## Sources and License
 
 The reference pages are interpreted from the [official documentation]({{official_source_url}}). Report errors by opening an issue.
 
-Licensed under **Apache-2.0**; see [LICENSE](LICENSE). This skill is part of my [Agent Kaizen](https://github.com/LevyBytes/agent-kaizen) skill library, which supports my [SAVMI](https://github.com/LevyBytes/agent-kaizen/blob/HEAD/docs/KAIZEN_SYSTEM.md) framework.
+{{skill_title}} Agent Skill is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
+Copyright (c) 2026 David Levy (LevyBytes) and the {{skill_title}} Agent Skill contributors. Required notices are in [NOTICE](NOTICE).
+
+This skill is part of my [Agent Kaizen](https://github.com/LevyBytes/agent-kaizen) skill library, which supports my [SAVMI](https://github.com/LevyBytes/agent-kaizen/blob/HEAD/docs/KAIZEN_SYSTEM.md) framework.
 ```
 
-A skill interpreted from several sources names each one with its link in the first paragraph. A trademark notice or a list of approved dependencies goes in its own paragraph between the two. Bundle no upstream license, notice or attribution files, license pages or copyright headers. Verify that the official documentation URL opens the relevant primary documentation.
+A skill interpreted from several sources names each one with its link in the first paragraph, and one whose pages copy their source says so. An area under another license names that license. A trademark notice goes in its own paragraph after the first. Dependencies are listed under Skill Contents, as "**Dependencies:**" with a link to each one. Bundle no upstream license, notice or attribution files, license pages or copyright headers. Verify that the official documentation URL opens the relevant primary documentation.
+
+## License files
+
+- `LICENSE-MIT` holds the MIT License with the line `Copyright (c) 2026 David Levy (LevyBytes) and the {{skill_title}} Agent Skill contributors`, and `LICENSE-APACHE` holds the Apache License, Version 2.0.
+- `NOTICE` opens with the skill title, the same copyright line and the dual license.
 
 ## Review checks
 

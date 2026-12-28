@@ -2,7 +2,7 @@
 
 ![Skill Drafting agent skill: Triggers + References, Staging + Verification, Tests + Evaluations](.github/readme-banner.svg)
 
-Agent Skills authoring guidance and Python tooling, structured as 21 reference pages for AI coding agents. Scripts will be added as they are developed or contributed.
+Agent Skills authoring guidance and Python tooling, structured as 17 reference pages for AI coding agents. Scripts will be added as they are developed or contributed.
 
 ## Scope
 
@@ -12,21 +12,21 @@ This skill covers creating, repairing and reviewing agent skills: activation des
 
 | Area | Pages | Covers |
 | --- | ---: | --- |
-| [Authoring](references/authoring/index.md) | 8 | The Agent Skills requirements and this library's conventions, frontmatter and the entrypoint, organization and naming, coherent reference units, catalogs, source and code repairs, README presentation |
-| [Verification](references/verification/index.md) | 4 | Structural checks and their limits, reference quality, source maps and preservation |
-| [Operations](references/operations/index.md) | 6 | Portable commands, staging, deployment and recovery, continuing interrupted work, an owner's first Git publication, a shared skills folder linked into every agent and project |
-| [Evaluation](references/evaluation/index.md) | 3 | Software regression and behavior tests, activation and task evaluations |
+| [Authoring](references/authoring/index.md) | 7 | The Agent Skills requirements and this library's conventions, frontmatter and the entrypoint, organization and naming, coherent reference units, catalogs, source and code repairs, README presentation |
+| [Verification](references/verification/index.md) | 3 | Structural checks and their limits, reference quality, source maps and preservation |
+| [Operations](references/operations/index.md) | 5 | Portable commands, staging, deployment and recovery, continuing interrupted work, an owner's first Git publication, a shared skills folder linked into every agent and project |
+| [Evaluation](references/evaluation/index.md) | 2 | Software regression and behavior tests, activation and task evaluations |
 
 | Tool | What it does |
 | --- | --- |
-| [`scripts/skill_builder.py`](references/operations/portable-commands.md) | `inspect`, `render`, `verify`, `quality`, `prepare`, `status`, `apply`, `deploy` and `rollback`: reads Markdown blocks and source coordinates, renders authored topics to a proposal, verifies a package, finds junk pages and dead-end routes, freezes a change from a stage of the edited files, verifies the result and deploys the changed files, with rollback. Python 3.12 or later with PyYAML, markdown-it-py and jsonschema. 429 tests and the scripts' self-tests (`scripts/tests/run.py`; `--changed` runs the ones that new and modified files affect). |
+| [`scripts/skill_builder.py`](references/operations/portable-commands.md) | `inspect`, `render`, `verify`, `quality`, `prepare`, `status`, `apply`, `deploy` and `rollback`: reads Markdown blocks and source coordinates, renders authored topics to a proposal, verifies a package, finds junk pages and dead-end routes, freezes a change from a stage of the edited files, verifies the result and deploys the changed files, with rollback. Python 3.12 or later with PyYAML, markdown-it-py and jsonschema. 467 tests and the scripts' self-tests (`scripts/tests/run.py`; `--changed` runs the ones that new and modified files affect). |
 | [`scripts/link_skills.py`](references/operations/shared-skills-folder.md) | Links skills kept in one central folder into agents' and projects' skills folders: a directory junction on Windows or a symbolic link elsewhere, planned first and confirmed to resolve to the central copy. Python 3.12 or later with its standard library. |
-| [`scripts/install_skill.py`](references/operations/shared-skills-folder.md#installing-one-skill) | Installs one skill from its GitHub repository: saves the central folder in the environment variable you name with `--variable`, `SKILLS` by default, makes the folder, clones the skill into a folder of its own name and links it into the Claude Code and Codex skills folders, planned first |
+| [`scripts/install_skill.py`](references/operations/shared-skills-folder.md#installing-one-skill) | Installs one skill from its GitHub repository: saves the central folder in the environment variable you name with `--variable`, `SKILLS` by default, makes the folder, clones the skill into a folder of its own name and links it into the Claude Code and Codex skills folders, planned first. Python 3.12 or later with its standard library, and Git. |
 | `scripts/user_run_only/` | PowerShell scripts that a repository's owner runs by hand to stage, commit and push changed skill repositories. |
 | `assets/` | Templates for the entrypoint, reference pages, catalogs, languages, the README, CONTRIBUTING, SECURITY, the README banner and the repository card, with decision and render schemas and examples |
 | [`evals/`](evals/EVALS.md) | Three task evaluations and ten activation cases with grading criteria, kept separate from the software tests |
 
-Keep run products in an explicit work directory outside the skill. Read [portable commands](references/operations/portable-commands.md), [deployment and recovery](references/operations/deployment-and-recovery.md) and [structural checks](references/verification/structural-checks.md) before changing a skill.
+The scripts write their results to a work folder you name. [Portable commands](references/operations/portable-commands.md), [deployment and recovery](references/operations/deployment-and-recovery.md) and [structural checks](references/verification/structural-checks.md) explain a change from start to finish.
 
 ## Example Queries
 
@@ -329,4 +329,7 @@ Pull requests are accepted from approved contributors. Open an issue that descri
 
 The authoring guidance is interpreted from the [Agent Skills specification](https://agentskills.io/specification) and extended with this library's own conventions. Report errors by opening an issue.
 
-Licensed under **Apache-2.0**; see [LICENSE](LICENSE). This skill is part of my [Agent Kaizen](https://github.com/LevyBytes/agent-kaizen) skill library, which supports my [SAVMI](https://github.com/LevyBytes/agent-kaizen/blob/HEAD/docs/KAIZEN_SYSTEM.md) framework.
+Skill Drafting Agent Skill is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
+Copyright (c) 2026 David Levy (LevyBytes) and the Skill Drafting Agent Skill contributors. Required notices are in [NOTICE](NOTICE).
+
+This skill is part of my [Agent Kaizen](https://github.com/LevyBytes/agent-kaizen) skill library, which supports my [SAVMI](https://github.com/LevyBytes/agent-kaizen/blob/HEAD/docs/KAIZEN_SYSTEM.md) framework.

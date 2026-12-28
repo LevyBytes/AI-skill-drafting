@@ -23,9 +23,9 @@ prerequisites. Explain deletions; do not treat an exclude disposition as automat
 
 Binary rewrites are not supported by the rewrite checker. Preserve exact binaries or
 record an explicitly reviewed exclusion plus independently supplied replacement.
-Preserve the skill's own LICENSE and NOTICE exactly unless the owner separately authorizes a license change.
+Preserve the skill's own license files and NOTICE exactly unless the owner separately authorizes a license change.
 This tool profile refuses changes to existing LICENSE, LICENCE, COPYING and NOTICE
-files, including moves. A separately authorized license change needs its own reviewed flow.
+files, suffixed names such as LICENSE-MIT and the texts in `assets/licenses/`, including moves. A separately authorized license change needs its own reviewed flow.
 
 Keep requirements, source evidence, decisions, source maps and the changed files' before and after bytes in
 the work directory. Do not ship the whole repair history inside a product skill.

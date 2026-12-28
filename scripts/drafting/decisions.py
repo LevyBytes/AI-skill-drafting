@@ -1,4 +1,5 @@
 """Require a disposition for every changed, moved or removed input, then independently check protected bytes."""
+import re
 from collections import Counter
 from pathlib import PurePosixPath
 from .contracts import validate
@@ -6,10 +7,18 @@ from .markdown import protected
 from .storage import require, relative
 
 
+def license_file(path):
+    """A license or notice file: LICENSE, NOTICE.txt, LICENSE-MIT or a text in a licenses folder, but no Markdown page named after one."""
+    name, folder = PurePosixPath(path).name.casefold(), PurePosixPath(path).parent.name.casefold()
+    return bool(re.fullmatch(r"(licen[sc]e|copying|notice)(\..*)?", name)
+                or re.fullmatch(r"(licen[sc]e|copying|notice)-.+", name) and not name.endswith(".md")
+                or folder == "licenses" and name.endswith(".txt"))
+
+
 def check(before, after, decisions, evidence):
     validate("decisions", decisions)
     for path, data in before.items():
-        if PurePosixPath(path).name.casefold().split(".")[0] in {"license", "licence", "copying", "notice"}:
+        if license_file(path):
             require(after.get(path) == data, "Existing license/notice must retain its path and exact bytes: " + path)
     require(decisions.get("schema_version") == 1, "Unknown decision schema")
     records = decisions["sources"]

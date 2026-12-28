@@ -3,9 +3,9 @@ import json
 import unittest
 from pathlib import Path
 from support import PACKAGE, decisions, prepared, spec, workspace
-from drafting.decisions import check
+from drafting.decisions import check, license_file
 from drafting.markdown import inspect
-from drafting.render import render
+from drafting.render import front_matter, render
 from drafting.storage import encoded, tree, write_tree
 from drafting.transactions import apply, deploy, transition
 from drafting.validation import verify_files
@@ -57,13 +57,21 @@ class Audit(unittest.TestCase):
         self.assertIn("language_selector", self.codes())
 
     def test_license_and_notice_preservation(self):
-        for path in ("LICENSE", "NOTICE.txt", "product/COPYING"):
+        for path in ("LICENSE", "NOTICE.txt", "product/COPYING", "LICENSE-MIT", "LICENSE-APACHE", "licence-bsd.txt", "assets/licenses/MIT-example.txt"):
             before = {path: b"Original notice\n"}
             record = decisions({}, {})
             record["sources"] = {path: {"action": "exclude", "outputs": [], "reason": "Omit"}}
             with self.assertRaisesRegex(ValueError, "license/notice"):
                 check(before, {}, record, {})
             check(before, before, decisions(before, before), {})
+
+    def test_page_named_after_a_license_can_change(self):
+        for path in ("references/license-and-license-file.md", "references/notice-board.md"):
+            self.assertFalse(license_file(path), path)
+
+    def test_license_expression_stays_plain_in_front_matter(self):
+        self.assertEqual(front_matter({"name": "example-skill", "license": "MIT OR Apache-2.0"}), "name: example-skill\nlicense: MIT OR Apache-2.0")
+        self.assertEqual(front_matter({"license": "See the LICENSE file"}), 'license: "See the LICENSE file"')
 
     def test_missing_journal_newline_refuses_before_write(self):
         root = prepared()

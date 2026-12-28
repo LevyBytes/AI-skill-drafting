@@ -5,7 +5,8 @@ Open when writing a skill trigger, metadata or its main router.
 Use name and description. Optional recognized fields are license, compatibility,
 metadata and allowed-tools. Put custom string values under metadata; no top-level
 covers or triggers. This profile also retires metadata.covers.
-Set `license` to the identifier of the skill's root LICENSE, such as `Apache-2.0`.
+Set `license` to the SPDX expression of the skill's root license files: `MIT OR Apache-2.0` for
+`LICENSE-MIT` with `LICENSE-APACHE`.
 
 Name matches its containing directory: lowercase letters, digits and single hyphens,
 1–64 characters. Description begins with an actionable “Use when ...” instruction,
@@ -18,7 +19,7 @@ The hyphen-only skill identifier also avoids [Codex explicit `$skill` mention tr
 ```yaml
 name: example-skill
 description: "Use when configuring, validating or troubleshooting the example service and its API."
-license: Apache-2.0
+license: MIT OR Apache-2.0
 metadata:
   last-updated: "2026-10-15"
 ```

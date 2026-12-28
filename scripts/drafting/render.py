@@ -17,9 +17,9 @@ def template(name, **values):
 
 
 def front_matter(front):
-    """Owner front matter: name and token licenses stay plain; every other text value is one double-quoted line."""
+    """Owner front matter: name and SPDX license expressions stay plain; every other text value is one double-quoted line."""
     def scalar(key, value):
-        plain = key == "name" or (key == "license" and re.fullmatch(r"[A-Za-z0-9.+-]+", value))
+        plain = key == "name" or (key == "license" and re.fullmatch(r"[A-Za-z0-9.+-]+( (OR|AND|WITH) [A-Za-z0-9.+-]+)*", value))
         return value if plain else json.dumps(value, ensure_ascii=False)
     lines = []
     for key, value in front.items():
